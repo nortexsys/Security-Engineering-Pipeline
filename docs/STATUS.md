@@ -96,7 +96,7 @@ Not verified: the questions that the `setup` skill asks need an interactive sess
 - **Phase 5:** the gate should read `accepted.json` from the base branch, or a pull request could accept its own findings.
 - An agent can name a known finding in `previous` when it words it differently. It is believed only for the same file, and for an accepted finding only with the same category, so a new defect cannot hide behind it. A defect that moves to another file gets a new id.
 
-## 2026-12-18: Phase 3 built, acceptance not complete
+## 2026-12-18: Phase 3 built, one decision pending
 
 **Done:** launchers for gitleaks, Trivy and Semgrep and the SARIF normalizer (`lib/deterministic/`); port of Cloudflare's dependency check; install guide and scanner data download in `setup`; tests.
 
@@ -106,11 +106,14 @@ Not verified: the questions that the `setup` skill asks need an interactive sess
 |---|---|
 | A seeded secret is detected | Met on Windows with gitleaks 8.30.1 and Trivy 0.77.0: an AWS key and a GitHub token, with neither value in the output |
 | The defects of the Mantis targets are detected | **Partly:** Semgrep 1.190.0 (`p/default`) finds the command injection in both files. No scanner finds the path traversal in `/view` |
+| A vulnerable dependency is detected | Met: Trivy reports 9 known vulnerabilities of lodash 4.17.4, with the version that fixes each one |
 | Nothing breaks if a tool is missing | Met: the run ends normally and says what was not checked |
 
 Also checked with the real tools: `.gitleaks.toml`, `gitleaks:allow`, `nosemgrep`, `trivy.yaml` and `.trivyignore` in the reviewed project hide nothing, and a `.semgrepignore` does but is reported.
 
-**Not verified:** vulnerable dependencies with Trivy. The vulnerability database could not be downloaded because the disk of the development machine is full. The macOS tests: GitHub cancelled both jobs without assigning a runner (run 50330778717).
+The register accepts the findings of the three tools, and recording the Trivy ones twice adds nothing new. CI passes on Windows, Linux and macOS with Node 18 and 24 (run 50334714366). The real scanners were tried on Windows only; CI uses stand-ins.
+
+The Trivy database takes about 2 GB on disk. `setup` says so before asking for permission.
 
 ### Pending decision
 
