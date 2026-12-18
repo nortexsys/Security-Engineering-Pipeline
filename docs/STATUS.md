@@ -144,3 +144,13 @@ Found while comparing the design with `upstream/` and with the Claude Code docum
 - **Decided by Álvaro (2026-12-18): no agent of the audit gets `Bash` or `Write`.** A plugin agent cannot be given only `git log` or only one folder, and `permissionMode` and `hooks` are ignored in plugin agents. Scripts extract the git history and write the report. A `PreToolUse` hook lets our agents read the project and the files of the open run without asking, and denies every other path. A hook saves each agent's reply to the run folder.
 - **Decided by Álvaro (2026-12-18): only the passes that the design names.** Ported: cross-unit, chains, history, and whether an advisory is reachable. Left for after the pilot: Cloudflare's lifecycle, entry-point, variant and dependency-parser passes.
 - **Decided by Álvaro (2026-12-18): `audit` always looks for secrets in the git history** with `gitleaks git`, locally. Secrets that are no longer in the current files go to their own section of the report (rule, file, commit, date, never the value). `review-changes` does not do it.
+
+### Built so far (tasks 1 to 5 of the plan)
+
+- `agents/`: seven agents with Read, Grep and Glob only. `lib/access.mjs` (hook) limits them to the project and their own packet, and saves their replies.
+- `lib/audit.mjs` with `lib/unit-review/`: units, packets, verification, cross-unit pass, chains, report, SARIF, baseline and learnings. A reply that breaks the contract gets one more attempt; after that it is a gap in the report.
+- `lib/advise.mjs`: estimate with a range, and the budget check. The figures are assumptions until the usage log has three samples of a role.
+- Skills `audit` and `threat-model`.
+- Tests: 202 pass and 9 are skipped (they need Unix) on Windows. They simulate the agents, so they do not show how well real agents find defects.
+
+**Open:** task 6, the run with real agents on the Mantis targets. It waits for Álvaro's approval of the estimate. The copy used for it has no comments that name the seeded defects.
