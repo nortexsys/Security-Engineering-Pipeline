@@ -95,3 +95,30 @@ Not verified: the questions that the `setup` skill asks need an interactive sess
 - **Phase 4:** pass `buildBaseline` only the units whose review succeeded. The verifier's result must be stored by a script; agents cannot set `verification`.
 - **Phase 5:** the gate should read `accepted.json` from the base branch, or a pull request could accept its own findings.
 - An agent can name a known finding in `previous` when it words it differently. It is believed only for the same file, and for an accepted finding only with the same category, so a new defect cannot hide behind it. A defect that moves to another file gets a new id.
+
+## 2026-12-18: Phase 3 built, acceptance pending
+
+**Done:** launchers for gitleaks, Trivy and Semgrep and the SARIF normalizer (`lib/deterministic/`); port of Cloudflare's dependency check; install guide and scanner data download in `setup`; tests.
+
+**Acceptance**
+
+| Criterion | Result |
+|---|---|
+| Seeded defects are detected on the Mantis targets and on a repo with a seeded secret | **Pending:** needs the three scanners, which Álvaro is installing |
+| Nothing breaks if a tool is missing | Met: a run with none installed ends normally and says what was not checked |
+
+The SARIF normalizer was written from the source of gitleaks 8.30.1 and Trivy 0.77.0 and the Semgrep 1.190.0 documentation, and tested with reports made by hand. It has not read a real report yet.
+
+Fixed from Phase 2: `setup` with `--no-repo-files` on a private repository failed unless `--threat-model private` was added too.
+
+**Limits**
+
+- gitleaks scans the current files, not the git history. A secret that was committed and later removed is not reported, and a finding needs a file and line that exist today.
+- Results in files that git ignores are counted, not reported.
+- On Windows, two ported tests that need FIFOs and Unix permissions are skipped.
+- Advisories from `scan-deps.cjs` are not findings yet: Phase 4 adds the check of whether the affected code is reachable.
+
+### Notes for later phases
+
+- **Phase 4:** decide whether to scan the git history for secrets. `audit` should call `scan.mjs run`, then `recordFindings` for each tool with `origin: deterministic:<tool>`. The messages of `scan-deps.cjs` name `cross-unit.cjs` and `UNIT-REVIEW.md`; adjust them when those are ported.
+- Skills must not put a command with `--yes` in `allowed-tools`, so that Claude Code asks for permission too.

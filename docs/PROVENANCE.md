@@ -24,7 +24,7 @@ Mantis paths are relative to `upstream/mantis/`; CF paths are relative to `upstr
 | `skills/mantis-pipeline-adapter` | Idea | guide for designing the workflows |
 | `reference/core/knowledge.py`, `memory.py`, `database.py` | Idea | file-based JSON dossier (DESIGN §5) |
 | `reference/scripts/mcp_server.py` | Idea (phase 7, optional) | deterministic MCP server |
-| `reference/core/sarif.py` | Idea | `lib/sarif.mjs` |
+| `reference/core/sarif.py` | Idea | report output in SARIF (Phase 4) |
 | `reference/core/exclusions.py`, `depth.py`, `budget.py`, `cost.py` | Idea | scope, depth and budget config |
 | `reference/test_targets/`, `reference/test_scan/` | Take (as tests) | `audit` smoke test |
 | rest of `reference/` (ADK harness, GCE/gVisor sandbox) | Drop | calls the API on its own and does not run on native Windows |
@@ -42,7 +42,7 @@ Mantis paths are relative to `upstream/mantis/`; CF paths are relative to `upstr
 | `VALIDATION-AND-REPORTING.md`, `report-schema.json`, `validate-findings.cjs` | Adapt | `schemas/finding.schema.json`, `lib/validate/` (the schema interpreter is ported; the report checks are rewritten for our schema). The baseline format and the stable ids of `merge-units`/`gate` are in `lib/baseline.mjs` and `lib/findings.mjs` |
 | `advise.cjs` | Adapt | `lib/advise.mjs` (with real data from the usage log) |
 | `safe-git.cjs`, `safe-open.cjs`, `target-files.cjs` | Take (done, unchanged) | `lib/safe/`; the tests that need scripts of later phases are left out until those are ported |
-| `deps/*` (OSV) | Take | `lib/deterministic/deps/` |
+| `deps/*` (OSV), `scan-deps-zip.test.cjs` | Take (done) | `lib/deterministic/deps/`, `tests/deterministic/`. `gitStartWarning` of `plan-units.cjs` is copied into `scan-deps.cjs` |
 | `prompt-parts.md` | Adapt | shared block in every agent prompt |
 | `org-context.cjs`, `ORG-CONTEXT-TEMPLATE.md` | Idea | organization context in `config.json` |
 | `DELEGATION.md`, `delegate/run-agents.cjs` | Drop | we use Claude Code's native subagents |
@@ -54,7 +54,7 @@ Mantis paths are relative to `upstream/mantis/`; CF paths are relative to `upstr
 
 | Original | Decision | Destination |
 |---|---|---|
-| gitleaks, Trivy, Semgrep CE + SARIF | Take | `lib/deterministic/` |
+| gitleaks, Trivy, Semgrep CE + SARIF | Take (done) | `lib/deterministic/{tools,scan,sarif}.mjs`, written by us |
 | Baseline, block only what is new | Take | `baseline` + `gate` |
 | LLM never the only detector, output treated as a hypothesis | Take | design principle + `verifier` |
 | OWASP ZAP (DAST), Checkov, Syft, WAF | Out of v1 | |

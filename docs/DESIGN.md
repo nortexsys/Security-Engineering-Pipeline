@@ -147,6 +147,12 @@ Defaults (API-equivalent USD, to be recalibrated after the pilot with real data)
 
 Scripts that run, **if installed**, gitleaks (secrets), Trivy (dependencies, IaC and secrets) and Semgrep CE (code patterns, free rules only, with `SEMGREP_SEND_METRICS=off`). Their SARIF output is normalized into the common finding format and goes through the same verification flow. If a tool is not installed, the user is told and the run continues without it. `setup` explains how to install each one on Windows, macOS and Linux.
 
+**A scan never uses the network.** Trivy's vulnerability database and the Semgrep rules are downloaded beforehand by `scan.mjs update`, with the user's permission, into `~/.security-engineering-pipeline/cache/`. Nothing about the project is sent.
+
+**The reviewed project does not configure the scanners.** They run outside its folder, with our own gitleaks configuration and with `gitleaks:allow` and `nosemgrep` comments ignored, so that code cannot hide itself. A `.semgrepignore` or `.gitleaksignore` cannot be switched off, so the scan warns about it. Accepted risks belong in `accepted.json`.
+
+**No secret is stored.** Source quoted in the SARIF reports is removed, and a finding names the rule and the place, not the value.
+
 Cloudflare's dependency checker (`deps/scan-deps.cjs`), which queries OSV, is also reused. **It always asks for permission first**, because it sends public package names to an external service.
 
 ## 8. Finding contract
