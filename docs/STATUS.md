@@ -96,7 +96,7 @@ Not verified: the questions that the `setup` skill asks need an interactive sess
 - **Phase 5:** the gate should read `accepted.json` from the base branch, or a pull request could accept its own findings.
 - An agent can name a known finding in `previous` when it words it differently. It is believed only for the same file, and for an accepted finding only with the same category, so a new defect cannot hide behind it. A defect that moves to another file gets a new id.
 
-## 2026-12-18: Phase 3 built, one decision pending
+## 2026-12-18: Phase 3 done
 
 **Done:** launchers for gitleaks, Trivy and Semgrep and the SARIF normalizer (`lib/deterministic/`); port of Cloudflare's dependency check; install guide and scanner data download in `setup`; tests.
 
@@ -115,9 +115,9 @@ The register accepts the findings of the three tools, and recording the Trivy on
 
 The Trivy database takes about 2 GB on disk. `setup` says so before asking for permission.
 
-### Pending decision
+### Decisions
 
-- **The path traversal of the Mantis targets.** The acceptance criterion asks the scanners to find every seeded defect, and this one needs reasoning about where the file name comes from. Proposal: leave it to the reviewers, because the Phase 4 criterion already requires `audit` to find every seeded defect.
+- **Decided by Álvaro (2026-12-18): the path traversal of the Mantis targets is left to the reviewing agents.** No scanner finds it, because it needs reasoning about where the file name comes from. Phase 3 closes without it, and Phase 4 does not close until `audit` finds every seeded defect.
 
 Fixed from Phase 2: `setup` with `--no-repo-files` on a private repository failed unless `--threat-model private` was added too.
 
