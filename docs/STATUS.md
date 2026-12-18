@@ -8,7 +8,7 @@
 - Decided: default models as in DESIGN §3.
 - Decided: budgets $25/run, $40/day, warn mode; XXXWld threat model kept private.
 
-## 2026-12-18: Phase 0 done, CI not run yet
+## 2026-12-18: Phase 0 done
 
 **Done:** `LICENSE` and `NOTICE`; `scripts/vendor-upstream.mjs` with tests; plugin skeleton; `package.json` and test runner; CI workflow.
 
@@ -21,9 +21,7 @@
 | Tests pass on Windows and Linux | Met locally: 6/6 on Windows (Node 18 and 24) and on Linux in Docker (Node 18 and 24) |
 | One commit per task, pushed to `main` | Met |
 
-Not verified: no CI job has started yet (see below), and macOS is untested.
-
-**Pending: CI.** No run has completed yet.
+CI passes: tests on Windows, Linux and macOS (Node 18 and 24), plus plugin validation (run 50295457280).
 
 ### Decisions
 
