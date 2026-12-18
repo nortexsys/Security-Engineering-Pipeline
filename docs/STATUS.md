@@ -96,7 +96,7 @@ Not verified: the questions that the `setup` skill asks need an interactive sess
 - **Phase 5:** the gate should read `accepted.json` from the base branch, or a pull request could accept its own findings.
 - An agent can name a known finding in `previous` when it words it differently. It is believed only for the same file, and for an accepted finding only with the same category, so a new defect cannot hide behind it. A defect that moves to another file gets a new id.
 
-## 2026-12-18: Phase 3 built, acceptance pending
+## 2026-12-18: Phase 3 built, acceptance not complete
 
 **Done:** launchers for gitleaks, Trivy and Semgrep and the SARIF normalizer (`lib/deterministic/`); port of Cloudflare's dependency check; install guide and scanner data download in `setup`; tests.
 
@@ -104,16 +104,24 @@ Not verified: the questions that the `setup` skill asks need an interactive sess
 
 | Criterion | Result |
 |---|---|
-| Seeded defects are detected on the Mantis targets and on a repo with a seeded secret | **Pending:** needs the three scanners, which Álvaro is installing |
-| Nothing breaks if a tool is missing | Met: a run with none installed ends normally and says what was not checked |
+| A seeded secret is detected | Met on Windows with gitleaks 8.30.1 and Trivy 0.77.0: an AWS key and a GitHub token, with neither value in the output |
+| The defects of the Mantis targets are detected | **Partly:** Semgrep 1.190.0 (`p/default`) finds the command injection in both files. No scanner finds the path traversal in `/view` |
+| Nothing breaks if a tool is missing | Met: the run ends normally and says what was not checked |
 
-The SARIF normalizer was written from the source of gitleaks 8.30.1 and Trivy 0.77.0 and the Semgrep 1.190.0 documentation, and tested with reports made by hand. It has not read a real report yet.
+Also checked with the real tools: `.gitleaks.toml`, `gitleaks:allow`, `nosemgrep`, `trivy.yaml` and `.trivyignore` in the reviewed project hide nothing, and a `.semgrepignore` does but is reported.
+
+**Not verified:** vulnerable dependencies with Trivy. The vulnerability database could not be downloaded because the disk of the development machine is full. The macOS tests: GitHub cancelled both jobs without assigning a runner (run 50330778717).
+
+### Pending decision
+
+- **The path traversal of the Mantis targets.** The acceptance criterion asks the scanners to find every seeded defect, and this one needs reasoning about where the file name comes from. Proposal: leave it to the reviewers, because the Phase 4 criterion already requires `audit` to find every seeded defect.
 
 Fixed from Phase 2: `setup` with `--no-repo-files` on a private repository failed unless `--threat-model private` was added too.
 
 **Limits**
 
 - gitleaks scans the current files, not the git history. A secret that was committed and later removed is not reported, and a finding needs a file and line that exist today.
+- Semgrep skips test folders unless the project has its own `.semgrepignore`.
 - Results in files that git ignores are counted, not reported.
 - On Windows, two ported tests that need FIFOs and Unix permissions are skipped.
 - Advisories from `scan-deps.cjs` are not findings yet: Phase 4 adds the check of whether the affected code is reachable.
