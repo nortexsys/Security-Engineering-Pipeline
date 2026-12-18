@@ -8,7 +8,8 @@ import { baselineUnits, buildBaseline, loadBaseline, saveBaseline, staleUnits, t
 import { createDossier, isSetUp, locate, projectFolder, readShared } from '../lib/dossier/dossier.mjs';
 import { assignIds, findingId, loadFindings, recordFindings, renderList, setStatus } from '../lib/findings.mjs';
 import { loadBudget } from '../lib/ledger/budget.mjs';
-import { detectStack, findProgram } from '../lib/setup.mjs';
+import { findProgram } from '../lib/deterministic/tools.mjs';
+import { detectStack } from '../lib/setup.mjs';
 import { finding, link, repository, tempDir } from './helpers.mjs';
 
 const script = (name) => fileURLToPath(new URL(`../lib/${name}`, import.meta.url));
@@ -207,4 +208,11 @@ test('setup: detects the stack, and never takes a tool from a relative folder', 
     process.chdir(cwd);
   }
   assert.equal(findProgram('gitleaks', { PATH: bin }), null);
+});
+
+test('dossier: a private repository can be left untouched without further options', (t) => {
+  const dir = tempDir(t);
+  const dossier = locate(repository(path.join(dir, 'repo')), path.join(dir, 'home'));
+  const { config } = createDossier(dossier, { visibility: 'private', repoFiles: false });
+  assert.equal(config.threat_model_location, 'private');
 });
