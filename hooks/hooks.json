@@ -1,11 +1,25 @@
 {
-  "description": "Usage log: records the tokens used by the department's agents and by the main thread during a run.",
+  "description": "Usage log: records the tokens used by the department's agents and by the main thread during a run. Access: limits what the agents can read and saves their replies.",
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Grep|Glob|SubagentHandback",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/lib/access.mjs"], "timeout": 10 }
+        ]
+      }
+    ],
     "SubagentStop": [
       {
         "matcher": "^security-engineering-pipeline:",
         "hooks": [
           { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/lib/ledger/hook.mjs"], "timeout": 20 }
+        ]
+      },
+      {
+        "matcher": "^security-engineering-pipeline:",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/lib/access.mjs"], "timeout": 20 }
         ]
       }
     ],
