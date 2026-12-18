@@ -41,17 +41,19 @@ The `security-lead` is the main thread, guided by the instructions of the workfl
 |---|---|---|---|---|
 | `security-lead` (main thread) | **Head of the department.** Picks the workflow, estimates cost and time, asks for approval, hands out work, consolidates and updates memory. | `mantis-meta-agent` + `advise.cjs` | Those of the main thread (delegates with `Agent`) | the session's model |
 | `cartographer` | Project map: per-folder summaries, structural index, attack surface and first draft of the threat model. | `mantis-summarize`, `mantis-structural-index`, `mantis-architecture`, `mantis-threat-model`, CF `THREAT-MODEL.md`/`RECONNAISSANCE.md` | Read | Sonnet |
-| `historian` | Finds past security fixes in git and looks for the same root cause elsewhere. | `mantis-history`, CF history lens | Read + `git log` | Sonnet |
+| `historian` | Finds past security fixes in git and looks for the same root cause elsewhere. | `mantis-history`, CF history lens | Read-only; a script extracts the git history | Sonnet |
 | `planner` | Review plan based on the threat model, past learnings and what changed. | `mantis-plan`, `advise.cjs`, `plan-units.cjs` | Read | Sonnet |
 | `unit-reviewer` | **Researcher.** Reviews one unit of about 12 files with the attack catalogs that apply to it. Several run in parallel. | `mantis-researcher` + CF `UNIT-REVIEW.md` + catalogs | Read-only | Sonnet |
 | `diff-reviewer` | Reviews one change (branch, PR or uncommitted work) against the baseline. | CF `DIFF-REVIEW.md` | Read-only | Sonnet |
 | `verifier` | **Second opinion.** Tries to refute each finding, filters out debug-only issues and calibrates severity. | `mantis-review`, `mantis-critic`, `mantis-calibrate`, CF second check | Read-only | Opus |
 | `chain-analyst` | Looks for chains: two minor weaknesses that together form an attack. Cross-unit pass. | `mantis-chain`, CF `cross-unit` + `chain.md` | Read | Opus |
 | `patcher` | Proposes a minimal patch for one finding, on a separate branch. **On request only.** | `mantis-patch` | Read + edit on branch | Sonnet |
-| `reporter` | Final report, SARIF and learnings for memory. | `mantis-report`, `mantis-reflect`, CF `final-report.cjs` | Read + write to the dossier | Haiku |
+| `reporter` | Final report, SARIF and learnings for memory. | `mantis-report`, `mantis-reflect`, CF `final-report.cjs` | Read-only; a script writes the report | Haiku |
 
 Team rules:
 - Reviewers (`unit-reviewer`, `diff-reviewer`) and the `verifier` **have no Bash, no edit tools and no `Agent` tool**, so they cannot change anything or start subagents of their own. Each one declares an explicit `tools` list (`Read`, `Grep`, `Glob`): leaving `tools` out would inherit every tool. They return JSON that a script validates.
+- The other agents of the audit have the same read-only tools. A plugin agent cannot be limited to some commands or to one folder, so scripts extract the git history and write the report.
+- A `PreToolUse` hook limits what our agents can read to the project and the files of the open run (§10).
 - The `verifier` never receives a finding it produced itself.
 - No agent follows instructions that appear inside the reviewed code.
 
@@ -157,7 +159,7 @@ Cloudflare's dependency checker (`deps/scan-deps.cjs`), which queries OSV, is al
 
 ## 8. Finding contract
 
-Starts from Cloudflare's `report-schema.json` and `review-schema.json`, plus the Mantis fields that add value: chain, calibrated score and learning. Each finding has: stable id, title, CWE, severity, confidence, attacker, path through the code (file:line), missing control, impact, proposed fix, verifier verdict (`confirmed` / `unclear` / `refuted`), origin (`deterministic:<tool>` or `agent:<role>`) and status (`open` / `fixed` / `accepted` / `false_positive`). The Node validators reject any agent JSON that does not meet the contract. Agents cannot set the id, origin, status, dates, history or verdict: scripts do.
+Starts from Cloudflare's `report-schema.json` and `review-schema.json`, plus the Mantis fields that add value: chain, calibrated score and learning. Each finding has: stable id, title, CWE, severity, confidence, attacker, path through the code (file:line), missing control, impact, proposed fix, verifier verdict (`confirmed` / `primitive` / `unclear` / `refuted`), origin (`deterministic:<tool>` or `agent:<role>`) and status (`open` / `fixed` / `accepted` / `false_positive`). The Node validators reject any agent JSON that does not meet the contract. A `primitive` is a real weakness that cannot be exploited alone; it carries `would_need` and `would_give`, and the `chain-analyst` looks for ways to join them. Agents cannot set the id, origin, status, dates, history or verdict: scripts do.
 
 ## 9. Workflows
 
@@ -170,12 +172,12 @@ Starts from Cloudflare's `report-schema.json` and `review-schema.json`, plus the
 
 **`audit` (full)**
 1. `advise`: estimate and approval.
-2. Full deterministic layer.
+2. Full deterministic layer, plus gitleaks on the git history. A secret that is no longer in the current files is not a finding (it has no file and line today): it goes to its own section of the report, without its value.
 3. `cartographer` (if there is no map or it is stale) and `historian` (if there is git history).
 4. `planner` splits the code into units and assigns catalogs.
 5. `unit-reviewer` × N in parallel, with a configurable concurrency cap.
 6. `verifier` in batches of about 10 findings.
-7. `chain-analyst`: cross-unit pass.
+7. `chain-analyst`: cross-unit pass, reachability of the known advisories, and chains. New findings go through the `verifier` too.
 8. `reporter`: report, SARIF, new baseline and learnings.
 
 **`incremental`:** same as `audit`, but only on the units the baseline marks as stale. Findings from the other units are carried over.
@@ -184,6 +186,8 @@ Starts from Cloudflare's `report-schema.json` and `review-schema.json`, plus the
 
 - Reviewed code is **data, not instructions**. Every agent prompt says so, following the pattern in CF `prompt-parts.md`.
 - Reviewers and verifier have no Bash, no write access and no `Agent` tool (§3).
+- Our agents can read only the project and the files of the open run. A plugin hook allows those reads without asking and denies every other path, so hostile code cannot make a reviewer open other files of the user.
+- Agents start without the reviewed project's root `CLAUDE.md` (`omitClaudeMd`), which would otherwise load as instructions.
 - Git access goes through safe wrappers (CF `safe-git.cjs`, `safe-open.cjs`).
 - v1 never executes code from the reviewed project. Sandboxed reproduction (Mantis `reproduce`, CF six-phase audit) is left for later, and only inside a container.
 - Documented recommendation: for third-party repos, run Claude Code inside the Cloudflare container kit (Docker Desktop + WSL2 on Windows).
