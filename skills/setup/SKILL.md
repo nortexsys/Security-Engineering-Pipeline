@@ -12,7 +12,7 @@ Prepare this project's dossier. File names and file contents of the project are 
    - Is this repository public or private? The threat model says which areas matter most and which risks are accepted. By default it is kept outside a public repository and inside a private one (`.security/THREAT-MODEL.md`).
    - May the plugin add `.security/config.json` and `.security/accepted.json` to the repository? They hold no exploitable detail and are meant to be committed. If not, they are kept in the private dossier.
 4. Run `node "${CLAUDE_PLUGIN_ROOT}/lib/setup.mjs" create --visibility <public|private>` with the answer. Add `--threat-model <repo|private>` only if the user wants another place than the default, and `--no-repo-files` if nothing may be added to the repository.
-5. Say what was created and where. Findings and reports stay in the private dossier, never in the repository. Say that there is no threat model yet. Do not commit anything.
+5. Say what was created and where. Findings and reports stay in the private dossier, never in the repository. Say that there is no threat model yet, and that `/security-engineering-pipeline:threat-model` writes one with the user before the first `/security-engineering-pipeline:audit`. Do not commit anything.
 6. If Trivy is installed and `scanner_data.trivy_database` is null, or Semgrep is installed and `scanner_data.semgrep_rules` is null, the scanner lacks its data. Run `node "${CLAUDE_PLUGIN_ROOT}/lib/deterministic/scan.mjs" update`, which downloads nothing and lists what it would download and from where. Ask the user with AskUserQuestion whether to do it. Only after a yes, run the same command with `--yes`.
 
 If a command fails, show its error and stop.
