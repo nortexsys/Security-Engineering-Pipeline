@@ -61,11 +61,26 @@ Both are reflected in DESIGN §3, §4, §6 and §10, PLAN Phase 4, PROVENANCE an
 
 **Limits:** usage from agents that are not part of the plugin is not logged. If the process is killed, its last responses may be missing. Regional (`us`) inference is priced at the global rate.
 
-### Pending decisions
+### Decisions
 
-1. **Who controls the budget in a third-party repo** (DESIGN §5 and §6, needed by Phase 2). The budget is read from the reviewed repo's `.security/config.json`, as designed, so an untrusted repo could raise it or turn it off. Proposal: add a user-level `~/.security-engineering-pipeline/config.json` as the ceiling, and let a repo only lower it.
+- **Decided by Álvaro (2026-12-18): the user's own `config.json` sets the budget ceiling,** and a reviewed repo can only lower it (DESIGN §6). No design decision is pending.
 
 ### Notes for Phase 2
 
 - `lib/project-id.mjs` (Phase 2, task 1) already exists, because the log needs it. A git repository at the user's home folder is ignored, so it does not absorb the projects below it.
 - A remote that uses an SSH host alias (`git@my-alias:owner/repo`) gets a different id from the same repo cloned through `github.com`.
+
+## 2026-12-18: Phase 2 started
+
+**Done:** budget ceiling, with tests. Cloudflare's schemas, validator, baseline logic and safe-read helpers, and the Mantis finding fields, have been read. The original helper and validator tests pass on Windows (80 passed, 32 skipped, 0 failed).
+
+**Not started:** dossier, finding schema, validator port, baseline, and the `setup` and `findings` skills. The acceptance criteria have not been checked.
+
+**Working notes (proposals, nothing built)**
+
+- Port `safe-open`, `safe-git` and `target-files` to `lib/safe/` first: the dossier and the baseline read files from a repo that may hold hostile symlinks or git configuration. Some of their tests use scripts that are ported in later phases.
+- Cloudflare's finding id is `F-` plus 10 hex digits of the SHA-256 of file, category and lower-case title; a reviewer can also return the previous id (`previous`). A unit is current when every file has the same git blob hash and the threat model has not changed.
+- Agents must not be able to set `id`, `status` or `origin`; scripts assign them.
+- The data folder needs its own `.gitignore` (`*`): on a machine whose home folder is a git repository, the private dossier could otherwise be committed.
+- The pilot must add nothing to its repo (DESIGN §12), so `setup` needs a way to keep `config.json` and `accepted.json` in the private half.
+- Phase 5: the gate should read `accepted.json` from the base branch, or a pull request could accept its own findings.
