@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Runs every tests/**/*.test.mjs file with node --test. The files are listed
+// Runs every test file under tests/ with node --test. The files are listed
 // explicitly because a bare `node --test` would also run the suites in upstream/,
 // and directory and glob arguments behave differently across Node.js versions.
 
@@ -14,7 +14,7 @@ function testFiles(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) return testFiles(full);
-    return entry.name.endsWith('.test.mjs') ? [full] : [];
+    return /\.test\.[cm]js$/.test(entry.name) ? [full] : [];
   });
 }
 
