@@ -25,9 +25,12 @@ Not verified: the CI workflow has never run, and macOS is untested.
 
 **Blocked: push.** GitHub answers "Repository not found" for `nortexsys/Security-Engineering-Pipeline` with the account signed in on this machine (`aguillensp-sudo`). Either the repo does not exist yet, or that account has not been given access to it.
 
-### Pending decisions
+### Decisions
 
-1. **`security-lead` cannot be a subagent as designed** (DESIGN §3, §4, §6; needed by Phase 4). The design has it ask the user for approval, but the documentation says `AskUserQuestion` is removed from every subagent. Subagents can start other subagents, so delegation itself is not the problem. Proposal: make the lead the main thread, driven by the instructions of the `audit`, `review-changes` and `incremental` skills, with no `agents/security-lead.md`. Its usage would then be logged by the `Stop` hook.
+- **Decided by Álvaro (2026-12-18): the `security-lead` is the main thread, not a subagent.** The original design had a subagent ask the user for approval, but Claude Code removes `AskUserQuestion` from every subagent. The `audit`, `review-changes` and `incremental` skills carry its instructions, and the `Stop` hook logs its usage.
+- **Decided by Álvaro (2026-12-18): `unit-reviewer`, `diff-reviewer` and `verifier` do not get the `Agent` tool,** on top of having no Bash and no edit tools, so they cannot start subagents of their own. The subagent documentation recommends this for reviewers that must stay read-only.
+
+Both are reflected in DESIGN §3, §4, §6 and §10, PLAN Phase 4, PROVENANCE and rule 5 of `CLAUDE.md`. No design decision is pending.
 
 ### Notes for later phases (no conflict with the design)
 

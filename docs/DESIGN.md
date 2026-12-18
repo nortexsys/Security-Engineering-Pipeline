@@ -35,11 +35,11 @@ Built on two open-source projects, pinned to a specific commit (see `upstream.lo
 
 ## 3. The team (subagents)
 
-Each role is a subagent in `agents/`, with its own tools and model. Models are configurable; the table shows the proposed defaults.
+The `security-lead` is the main thread, guided by the instructions of the workflow skills (`audit`, `review-changes`, `incremental`). It is not a subagent, because Claude Code removes `AskUserQuestion` from every subagent and the lead must ask the user for approval. Every other role is a subagent in `agents/`, with its own tools and model. Models are configurable; the table shows the proposed defaults.
 
-| Subagent | Role | Origin | Tools | Default model |
+| Role | What it does | Origin | Tools | Default model |
 |---|---|---|---|---|
-| `security-lead` | **Head of the department.** Picks the workflow, estimates cost and time, asks for approval, hands out work, consolidates and updates memory. | `mantis-meta-agent` + `advise.cjs` | All (delegation) | same as main thread |
+| `security-lead` (main thread) | **Head of the department.** Picks the workflow, estimates cost and time, asks for approval, hands out work, consolidates and updates memory. | `mantis-meta-agent` + `advise.cjs` | Those of the main thread (delegates with `Agent`) | the session's model |
 | `cartographer` | Project map: per-folder summaries, structural index, attack surface and first draft of the threat model. | `mantis-summarize`, `mantis-structural-index`, `mantis-architecture`, `mantis-threat-model`, CF `THREAT-MODEL.md`/`RECONNAISSANCE.md` | Read | Sonnet |
 | `historian` | Finds past security fixes in git and looks for the same root cause elsewhere. | `mantis-history`, CF history lens | Read + `git log` | Sonnet |
 | `planner` | Review plan based on the threat model, past learnings and what changed. | `mantis-plan`, `advise.cjs`, `plan-units.cjs` | Read | Sonnet |
@@ -51,7 +51,7 @@ Each role is a subagent in `agents/`, with its own tools and model. Models are c
 | `reporter` | Final report, SARIF and learnings for memory. | `mantis-report`, `mantis-reflect`, CF `final-report.cjs` | Read + write to the dossier | Haiku |
 
 Team rules:
-- Reviewers (`unit-reviewer`, `diff-reviewer`) and the `verifier` **have no Bash and no edit tools**. They return JSON that a script validates.
+- Reviewers (`unit-reviewer`, `diff-reviewer`) and the `verifier` **have no Bash, no edit tools and no `Agent` tool**, so they cannot change anything or start subagents of their own. Each one declares an explicit `tools` list (`Read`, `Grep`, `Glob`): leaving `tools` out would inherit every tool. They return JSON that a script validates.
 - The `verifier` never receives a finding it produced itself.
 - No agent follows instructions that appear inside the reviewed code.
 
@@ -71,7 +71,9 @@ Plugin skills, invoked as `/security-engineering-pipeline:<name>`:
 | `findings` | Lists open findings and lets the user mark them *fixed*, *accepted risk* or *false positive*, with a reason. | none |
 | `usage` | **Usage log:** today, week, month, by project, command and agent. | none |
 
-Before any workflow that starts more than one agent, the `security-lead` shows the plan: steps, number of agents, estimated time and estimated usage. Then it waits for a yes.
+The `audit`, `review-changes` and `incremental` skills run in the main thread and carry the `security-lead` instructions. They must not use `context: fork`, which would move them into a subagent that cannot ask the user.
+
+Before any workflow that starts more than one agent, the `security-lead` shows the plan: steps, number of agents, estimated time and estimated usage. Then it asks the user and waits for a yes.
 
 ## 5. Per-project memory (the "dossier")
 
@@ -113,7 +115,7 @@ A finding keeps its id across runs while the defect is still present. That is ho
 **How (without calling any model):**
 1. When a workflow starts, the `security-lead` creates a run marker (`run_id`, project, command).
 2. A plugin `SubagentStop` hook runs when each of the department's subagents finishes (filtered by `agent_type`). It reads `agent_transcript_path`, sums the `usage` field of every model response, and appends one line to `ledger/<date>.jsonl`.
-3. A `Stop`/`SessionEnd` hook also logs the main thread's usage during the run.
+3. A `Stop`/`SessionEnd` hook also logs the main thread's usage during the run. That is the `security-lead`'s usage, recorded with `agent: "security-lead"`; no `SubagentStop` fires for it.
 4. Per-model prices live in `pricing.json`, editable by the user.
 
 **Log line (example):**
@@ -171,7 +173,7 @@ Starts from Cloudflare's `report-schema.json` and `review-schema.json`, plus the
 ## 10. Security of the tool itself
 
 - Reviewed code is **data, not instructions**. Every agent prompt says so, following the pattern in CF `prompt-parts.md`.
-- Reviewers and verifier have no Bash and no write access.
+- Reviewers and verifier have no Bash, no write access and no `Agent` tool (§3).
 - Git access goes through safe wrappers (CF `safe-git.cjs`, `safe-open.cjs`).
 - v1 never executes code from the reviewed project. Sandboxed reproduction (Mantis `reproduce`, CF six-phase audit) is left for later, and only inside a container.
 - Documented recommendation: for third-party repos, run Claude Code inside the Cloudflare container kit (Docker Desktop + WSL2 on Windows).
