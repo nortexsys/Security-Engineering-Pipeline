@@ -1,0 +1,6 @@
+# Passed with --config so that a .gitleaks.toml in the reviewed project, which could
+# switch rules off, is not read. The rules are the ones built into gitleaks.
+title = "Security Engineering Pipeline"
+
+[extend]
+useDefault = true
