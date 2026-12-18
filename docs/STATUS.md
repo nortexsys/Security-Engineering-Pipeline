@@ -70,17 +70,28 @@ Both are reflected in DESIGN §3, §4, §6 and §10, PLAN Phase 4, PROVENANCE an
 - `lib/project-id.mjs` (Phase 2, task 1) already exists, because the log needs it. A git repository at the user's home folder is ignored, so it does not absorb the projects below it.
 - A remote that uses an SSH host alias (`git@my-alias:owner/repo`) gets a different id from the same repo cloned through `github.com`.
 
-## 2026-12-18: Phase 2 started
+## 2026-12-18: Phase 2 done
 
-**Done:** budget ceiling, with tests. Cloudflare's schemas, validator, baseline logic and safe-read helpers, and the Mantis finding fields, have been read. The original helper and validator tests pass on Windows (80 passed, 32 skipped, 0 failed).
+**Done:** budget ceiling; safe-read helpers (`lib/safe/`); dossier (`lib/dossier/`); finding schema and validator; baseline; findings register with stable ids; `setup` and `findings` skills; tests.
 
-**Not started:** dossier, finding schema, validator port, baseline, and the `setup` and `findings` skills. The acceptance criteria have not been checked.
+**Acceptance**
 
-**Working notes (proposals, nothing built)**
+| Criterion | Result |
+|---|---|
+| `setup` on a test repo creates both halves of the dossier | Met, with the script the skill runs |
+| An invalid finding is rejected with a clear message | Met: names each wrong field, and nothing is stored |
+| Changing a file marks it as stale in the baseline | Met: only its unit becomes stale |
+| Tests pass | Met on Windows (Node 18 and 24) and Linux (Node 18) |
 
-- Port `safe-open`, `safe-git` and `target-files` to `lib/safe/` first: the dossier and the baseline read files from a repo that may hold hostile symlinks or git configuration. Some of their tests use scripts that are ported in later phases.
-- Cloudflare's finding id is `F-` plus 10 hex digits of the SHA-256 of file, category and lower-case title; a reviewer can also return the previous id (`previous`). A unit is current when every file has the same git blob hash and the threat model has not changed.
-- Agents must not be able to set `id`, `status` or `origin`; scripts assign them.
-- The data folder needs its own `.gitignore` (`*`): on a machine whose home folder is a git repository, the private dossier could otherwise be committed.
-- The pilot must add nothing to its repo (DESIGN §12), so `setup` needs a way to keep `config.json` and `accepted.json` in the private half.
-- Phase 5: the gate should read `accepted.json` from the base branch, or a pull request could accept its own findings.
+Not verified: the questions that the `setup` skill asks need an interactive session, so that conversation has not been tried. The `findings` skill was tried in Claude Code.
+
+**Limits**
+
+- `setup` does not draft a threat model yet; that comes with the `threat-model` skill in Phase 4.
+- Nothing writes a baseline yet: `audit` will (Phase 4).
+
+### Notes for later phases
+
+- **Phase 4:** pass `buildBaseline` only the units whose review succeeded. The verifier's result must be stored by a script; agents cannot set `verification`.
+- **Phase 5:** the gate should read `accepted.json` from the base branch, or a pull request could accept its own findings.
+- An agent can name a known finding in `previous` when it words it differently. It is believed only for the same file, and for an accepted finding only with the same category, so a new defect cannot hide behind it. A defect that moves to another file gets a new id.

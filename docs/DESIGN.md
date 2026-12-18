@@ -104,6 +104,8 @@ Before any workflow that starts more than one agent, the `security-lead` shows t
 - `repo` (`.security/THREAT-MODEL.md`, versioned): travels with the code, is reviewed in PRs and is visible to CI. **Default for private repos.**
 - `private` (`~/.security-engineering-pipeline/projects/<project-id>/THREAT-MODEL.md`): nobody outside sees which areas the owner considers critical or which risks are left undefended. **Default for public repos.** `setup` asks whether the repo is public and offers the matching default.
 
+If the owner wants nothing added to the repo, `setup --no-repo-files` keeps `config.json` and `accepted.json` in the private half too, and any `.security/` folder the repo brings along is ignored. The private folder has its own `.gitignore` (`*`), in case it sits inside another repository.
+
 `<project-id>` is derived from the normalized git remote URL, so the dossier is found from any clone of the repo. The root can be changed with `SEP_HOME`.
 
 A finding keeps its id across runs while the defect is still present. That is how `review-changes` knows what is new and what was already known.
@@ -149,7 +151,7 @@ Cloudflare's dependency checker (`deps/scan-deps.cjs`), which queries OSV, is al
 
 ## 8. Finding contract
 
-Starts from Cloudflare's `report-schema.json` and `review-schema.json`, plus the Mantis fields that add value: chain, calibrated score and learning. Each finding has: stable id, title, CWE, severity, confidence, attacker, path through the code (file:line), missing control, impact, proposed fix, verifier verdict (`confirmed` / `unclear` / `refuted`), origin (`deterministic:<tool>` or `agent:<role>`) and status (`open` / `fixed` / `accepted` / `false_positive`). The Node validators reject any agent JSON that does not meet the contract.
+Starts from Cloudflare's `report-schema.json` and `review-schema.json`, plus the Mantis fields that add value: chain, calibrated score and learning. Each finding has: stable id, title, CWE, severity, confidence, attacker, path through the code (file:line), missing control, impact, proposed fix, verifier verdict (`confirmed` / `unclear` / `refuted`), origin (`deterministic:<tool>` or `agent:<role>`) and status (`open` / `fixed` / `accepted` / `false_positive`). The Node validators reject any agent JSON that does not meet the contract. Agents cannot set the id, origin, status, dates, history or verdict: scripts do.
 
 ## 9. Workflows
 
