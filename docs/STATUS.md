@@ -8,7 +8,7 @@
 - Decided: default models as in DESIGN §3.
 - Decided: budgets $25/run, $40/day, warn mode; XXXWld threat model kept private.
 
-## 2026-12-18: Phase 0 built locally, push blocked
+## 2026-12-18: Phase 0 done, CI not run yet
 
 **Done:** `LICENSE` and `NOTICE`; `scripts/vendor-upstream.mjs` with tests; plugin skeleton; `package.json` and test runner; CI workflow.
 
@@ -19,11 +19,11 @@
 | `vendor-upstream.mjs` leaves both repos at the pinned commit | Met on Windows and Linux |
 | `claude --plugin-dir .` loads the plugin without errors | Met (Claude Code 2.1.335): listed as enabled, no errors, 0 components as expected |
 | Tests pass on Windows and Linux | Met locally: 6/6 on Windows (Node 18 and 24) and on Linux in Docker (Node 18 and 24) |
-| One commit per task, pushed to `main` | **Not met:** commits are local only (see below) |
+| One commit per task, pushed to `main` | Met |
 
-Not verified: the CI workflow has never run, and macOS is untested.
+Not verified: no CI job has started yet (see below), and macOS is untested.
 
-**Blocked: push.** GitHub answers "Repository not found" for `nortexsys/Security-Engineering-Pipeline` with the account signed in on this machine (`aguillensp-sudo`). Either the repo does not exist yet, or that account has not been given access to it.
+**Pending: CI.** No run has completed yet.
 
 ### Decisions
 
