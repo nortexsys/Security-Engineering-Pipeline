@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, realpathSync } from 'node:fs';
+import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { normalizeRemote, projectId } from '../lib/project-id.mjs';
@@ -24,7 +24,7 @@ test('local paths are not remotes', () => {
 });
 
 test('uses the remote, or a stable local id without one', (t) => {
-  const dir = realpathSync(tempDir(t));
+  const dir = tempDir(t);
   const local = projectId(dir);
   assert.match(local, /^local\/sep-test-\w+-[0-9a-f]{8}$/i);
   assert.equal(projectId(dir), local);
