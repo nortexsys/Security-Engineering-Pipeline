@@ -34,8 +34,8 @@ Mantis paths are relative to `upstream/mantis/`; CF paths are relative to `upstr
 
 | Original | Decision | Destination |
 |---|---|---|
-| `ATTACK-CLASSES.md` and the per-domain catalogs (`WEB-PROTOCOL-AND-AUTH`, `CLIENT-SIDE`, `AI-AND-LLM`, `SUPPLY-CHAIN-AND-RELEASE`, `CLOUD-AND-DEPLOYMENT`, `PROTOCOLS-RPC-AND-MESSAGING`, `DATA-ISOLATION-AND-LIFECYCLE`, `RESOURCE-EXHAUSTION-AND-AVAILABILITY`, `DESKTOP-MOBILE-AND-LOCAL-IPC`, `MEMORY-SAFETY-AND-BINARY`) | Take | `skills/audit/references/` |
-| `FRAMEWORK-DEFAULTS.md`, `framework-defaults.cjs`, `attack-classes.cjs` | Take / adapt | `lib/attack-classes.mjs` |
+| `ATTACK-CLASSES.md` and the per-domain catalogs (`WEB-PROTOCOL-AND-AUTH`, `CLIENT-SIDE`, `AI-AND-LLM`, `SUPPLY-CHAIN-AND-RELEASE`, `CLOUD-AND-DEPLOYMENT`, `PROTOCOLS-RPC-AND-MESSAGING`, `DATA-ISOLATION-AND-LIFECYCLE`, `RESOURCE-EXHAUSTION-AND-AVAILABILITY`, `DESKTOP-MOBILE-AND-LOCAL-IPC`, `MEMORY-SAFETY-AND-BINARY`) | Take (done, unchanged) | `skills/audit/references/` |
+| `FRAMEWORK-DEFAULTS.md`, `framework-defaults.cjs`, `attack-classes.cjs` | Take / adapt (done) | `skills/audit/references/FRAMEWORK-DEFAULTS.md`, `lib/attack-classes.mjs` |
 | `THREAT-MODEL.md` (format) | Adapt | `skills/threat-model` |
 | `UNIT-REVIEW.md`, `unit-review/*` (`plan-units`, `merge-units`, `cross-unit`, `final-report`, `candidate-rules`, `entry-*`, `chain`) | Adapt | `lib/unit-review/`, `agents/unit-reviewer.md`, `agents/chain-analyst.md` |
 | `DIFF-REVIEW.md`, `diff-review/*` (`build-packet`, `gate`, `review-schema.json`, `verify.md`) | Adapt | `lib/diff-review/`, `skills/review-changes`, `agents/diff-reviewer.md` |
