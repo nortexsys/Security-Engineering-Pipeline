@@ -1,0 +1,12 @@
+{
+  "name": "security-engineering-pipeline",
+  "owner": {
+    "name": "nortexsys"
+  },
+  "plugins": [
+    {
+      "name": "security-engineering-pipeline",
+      "source": "./"
+    }
+  ]
+}

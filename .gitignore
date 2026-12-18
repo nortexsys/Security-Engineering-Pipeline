@@ -1,0 +1,6 @@
+upstream/
+node_modules/
+.work/
+*.log
+# El expediente privado vive fuera del repo (~/.security-engineering-pipeline); por si acaso:
+.security-private/

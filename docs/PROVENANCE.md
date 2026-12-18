@@ -1,0 +1,60 @@
+# Provenance of each piece
+
+Legend: **Take** = copied nearly as is (with attribution) · **Adapt** = rewritten from the original · **Idea** = the concept is used, not the code · **Drop** = not used in v1.
+
+Mantis paths are relative to `upstream/mantis/`; CF paths are relative to `upstream/security-audit-skill/skills/security-audit/`.
+
+## Mantis (Google, Apache-2.0)
+
+| Original | Decision | Destination |
+|---|---|---|
+| `skills/mantis-meta-agent` | Adapt | `agents/security-lead.md` |
+| `skills/mantis-summarize`, `mantis-structural-index`, `mantis-architecture` | Adapt | `agents/cartographer.md` + dossier `knowledge/` |
+| `skills/mantis-threat-model` | Adapt (merge with CF `THREAT-MODEL.md`) | `skills/threat-model`, `agents/cartographer.md` |
+| `skills/mantis-history` | Adapt | `agents/historian.md` |
+| `skills/mantis-plan` | Adapt | `agents/planner.md` |
+| `skills/mantis-researcher` | Adapt (merge with CF `UNIT-REVIEW.md`) | `agents/unit-reviewer.md` |
+| `skills/mantis-review`, `mantis-critic`, `mantis-calibrate` | Adapt (merge with CF second check) | `agents/verifier.md` |
+| `skills/mantis-dedupe` | Adapt | consolidation step of the `security-lead` |
+| `skills/mantis-chain` | Adapt (merge with CF `unit-review/chain.md`) | `agents/chain-analyst.md` |
+| `skills/mantis-patch` | Adapt | `agents/patcher.md`, `skills/patch` (phase 7) |
+| `skills/mantis-report`, `mantis-reflect` | Adapt | `agents/reporter.md` |
+| `skills/mantis-advise` | Adapt | `skills/ask` |
+| `skills/mantis-reproduce` | Drop in v1 | (sandbox, later) |
+| `skills/mantis-pipeline-adapter` | Idea | guide for designing the workflows |
+| `reference/core/knowledge.py`, `memory.py`, `database.py` | Idea | file-based JSON dossier (DESIGN §5) |
+| `reference/scripts/mcp_server.py` | Idea (phase 7, optional) | deterministic MCP server |
+| `reference/core/sarif.py` | Idea | `lib/sarif.mjs` |
+| `reference/core/exclusions.py`, `depth.py`, `budget.py`, `cost.py` | Idea | scope, depth and budget config |
+| `reference/test_targets/`, `reference/test_scan/` | Take (as tests) | `audit` smoke test |
+| rest of `reference/` (ADK harness, GCE/gVisor sandbox) | Drop | calls the API on its own and does not run on native Windows |
+| `action/`, PR workflows | Drop | untested according to its authors |
+
+## Cloudflare security-audit-skill (MIT)
+
+| Original | Decision | Destination |
+|---|---|---|
+| `ATTACK-CLASSES.md` and the per-domain catalogs (`WEB-PROTOCOL-AND-AUTH`, `CLIENT-SIDE`, `AI-AND-LLM`, `SUPPLY-CHAIN-AND-RELEASE`, `CLOUD-AND-DEPLOYMENT`, `PROTOCOLS-RPC-AND-MESSAGING`, `DATA-ISOLATION-AND-LIFECYCLE`, `RESOURCE-EXHAUSTION-AND-AVAILABILITY`, `DESKTOP-MOBILE-AND-LOCAL-IPC`, `MEMORY-SAFETY-AND-BINARY`) | Take | `skills/audit/references/` |
+| `FRAMEWORK-DEFAULTS.md`, `framework-defaults.cjs`, `attack-classes.cjs` | Take / adapt | `lib/attack-classes.mjs` |
+| `THREAT-MODEL.md` (format) | Adapt | `skills/threat-model` |
+| `UNIT-REVIEW.md`, `unit-review/*` (`plan-units`, `merge-units`, `cross-unit`, `final-report`, `candidate-rules`, `entry-*`, `chain`) | Adapt | `lib/unit-review/`, `agents/unit-reviewer.md`, `agents/chain-analyst.md` |
+| `DIFF-REVIEW.md`, `diff-review/*` (`build-packet`, `gate`, `review-schema.json`, `verify.md`) | Adapt | `lib/diff-review/`, `skills/review-changes`, `agents/diff-reviewer.md` |
+| `VALIDATION-AND-REPORTING.md`, `report-schema.json`, `validate-findings.cjs` | Adapt | `schemas/finding.schema.json`, `lib/validate/` |
+| `advise.cjs` | Adapt | `lib/advise.mjs` (with real data from the usage log) |
+| `safe-git.cjs`, `safe-open.cjs`, `target-files.cjs` | Take | `lib/safe/` |
+| `deps/*` (OSV) | Take | `lib/deterministic/deps/` |
+| `prompt-parts.md` | Adapt | shared block in every agent prompt |
+| `org-context.cjs`, `ORG-CONTEXT-TEMPLATE.md` | Idea | organization context in `config.json` |
+| `DELEGATION.md`, `delegate/run-agents.cjs` | Drop | we use Claude Code's native subagents |
+| Six-phase audit (`RECONNAISSANCE.md`, `HUNTING.md`, `validate-coverage-ledger.cjs`) | Drop in v1 | later, together with the sandbox |
+| `bench/` | Take (as a measuring tool) | `bench/` or run from `upstream/` |
+| `containers/` | Take | `containers/` (recommended for third-party repos) |
+
+## Álvaro's ASOC proposal
+
+| Original | Decision | Destination |
+|---|---|---|
+| gitleaks, Trivy, Semgrep CE + SARIF | Take | `lib/deterministic/` |
+| Baseline, block only what is new | Take | `baseline` + `gate` |
+| LLM never the only detector, output treated as a hypothesis | Take | design principle + `verifier` |
+| OWASP ZAP (DAST), Checkov, Syft, WAF | Out of v1 | |
