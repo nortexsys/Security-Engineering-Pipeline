@@ -1,0 +1,14 @@
+{
+  "mantis": {
+    "url": "https://github.com/google/mantis.git",
+    "commit": "2834a5f5a578e83c678f5a7527000449a083a07a",
+    "date": "2026-12-17",
+    "license": "Apache-2.0"
+  },
+  "security-audit-skill": {
+    "url": "https://github.com/cloudflare/security-audit-skill.git",
+    "commit": "ff8913ca900023b4b50b7d0db54fb9c321d7d29f",
+    "date": "2026-12-17",
+    "license": "MIT"
+  }
+}

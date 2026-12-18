@@ -1,0 +1,18 @@
+{
+  "name": "security-engineering-pipeline",
+  "version": "0.1.0",
+  "description": "A security department for your codebase: a team of Claude Code subagents that audits code, reviews changes before each PR, remembers each project and logs its own token usage.",
+  "author": {
+    "name": "nortexsys"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "security",
+    "code-review",
+    "sast",
+    "threat-model",
+    "subagents"
+  ],
+  "repository": "https://github.com/nortexsys/Security-Engineering-Pipeline",
+  "homepage": "https://github.com/nortexsys/Security-Engineering-Pipeline"
+}
