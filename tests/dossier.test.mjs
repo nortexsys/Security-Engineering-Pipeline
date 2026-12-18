@@ -198,6 +198,13 @@ test('setup: detects the stack, and never takes a tool from a relative folder', 
   writeFileSync(tool, '');
   chmodSync(tool, 0o755);
   assert.equal(findProgram('trivy', { PATH: bin }), tool);
-  assert.equal(findProgram('trivy', { PATH: path.relative(process.cwd(), bin) || '.' }), null);
+  const cwd = process.cwd();
+  process.chdir(dir);
+  try {
+    assert.ok(existsSync(path.join('bin', path.basename(tool))));
+    assert.equal(findProgram('trivy', { PATH: 'bin' }), null);
+  } finally {
+    process.chdir(cwd);
+  }
   assert.equal(findProgram('gitleaks', { PATH: bin }), null);
 });
