@@ -8,7 +8,7 @@ Mantis paths are relative to `upstream/mantis/`; CF paths are relative to `upstr
 
 | Original | Decision | Destination |
 |---|---|---|
-| `skills/mantis-meta-agent` | Adapt | `agents/security-lead.md` |
+| `skills/mantis-meta-agent` | Adapt | `security-lead` instructions in `skills/audit`, `skills/review-changes` and `skills/incremental` (main thread, not a subagent) |
 | `skills/mantis-summarize`, `mantis-structural-index`, `mantis-architecture` | Adapt | `agents/cartographer.md` + dossier `knowledge/` |
 | `skills/mantis-threat-model` | Adapt (merge with CF `THREAT-MODEL.md`) | `skills/threat-model`, `agents/cartographer.md` |
 | `skills/mantis-history` | Adapt | `agents/historian.md` |

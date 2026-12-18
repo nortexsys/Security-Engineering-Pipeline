@@ -49,11 +49,11 @@ References: `docs/DESIGN.md` (what and why), `docs/PROVENANCE.md` (where each pi
 
 ## Phase 4: The team and the full audit
 
-1. Write the subagents in `agents/` (DESIGN §3), adapting the Mantis skills and the CF documents. Minimal tools per role; reviewers and verifier read-only.
+1. Write the subagents in `agents/` (DESIGN §3), adapting the Mantis skills and the CF documents. Minimal tools per role; reviewers and verifier read-only, without Bash, edit tools or `Agent`, checked by a test. The `security-lead` is not a subagent.
 2. Copy the CF attack catalogs into `skills/audit/references/` (with attribution), and `lib/attack-classes.mjs` (port of CF `attack-classes.cjs` and `framework-defaults.cjs`) to pick catalogs from each unit's files.
 3. Port CF `advise.cjs` (estimate of agents, time and usage), using real data from the usage log when available.
 4. Port CF `plan-units.cjs`, `merge-units.cjs`, `cross-unit.cjs` and `final-report.cjs`.
-5. Skills `threat-model` and `audit`, with the full workflow (DESIGN §9) driven by the `security-lead`, which asks for approval before starting.
+5. Skills `threat-model` and `audit`, with the full workflow (DESIGN §9) driven by the `security-lead` (the main thread, following the skill), which asks for approval before starting.
 6. Smoke test on `upstream/mantis/reference/test_targets/`.
 
 **Acceptance:** `audit` on the Mantis targets finds every seeded defect, every finding goes through the `verifier`, the report, SARIF and baseline are produced, and usage is logged per agent.
