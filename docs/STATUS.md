@@ -133,3 +133,19 @@ Fixed from Phase 2: `setup` with `--no-repo-files` on a private repository faile
 
 - **Phase 4:** decide whether to scan the git history for secrets. `audit` should call `scan.mjs run`, then `recordFindings` for each tool with `origin: deterministic:<tool>`. The messages of `scan-deps.cjs` name `cross-unit.cjs` and `UNIT-REVIEW.md`; adjust them when those are ported.
 - Skills must not put a command with `--yes` in `allowed-tools`, so that Claude Code asks for permission too.
+
+## Phase 4 in progress
+
+### Pending decisions
+
+Found while comparing the design with `upstream/` and with the Claude Code documentation of 2026-12-18.
+
+1. **Verdicts.** DESIGN §8 has three: `confirmed`, `unclear`, `refuted`. Cloudflare's chain step, which `chain-analyst` is based on, works from a fourth, `primitive`: a real weakness that cannot be exploited alone, with what it needs and what it would give. Without it there is nothing to chain. Proposal: add `primitive`, with `would_need` and `would_give`.
+2. **Access of the agents.** Three facts do not fit DESIGN §3:
+   - `historian` has "Read + `git log`" and `reporter` has "Read + write to the dossier", but a plugin agent cannot be given only some commands or one folder: listing `Bash` or `Write` gives the whole tool, and `permissionMode` and `hooks` are ignored in plugin agents.
+   - Review packets live outside the project (rule 6), and reading outside the working folder asks the user for permission each time.
+   - `Read` is not limited to the project either, so hostile code could ask a reviewer to open other files of the user.
+
+   Proposal: no agent of the audit gets `Bash` or `Write`. Scripts extract the git history and write the report. A plugin `PreToolUse` hook lets our agents read the project and the packets of the open run without asking, and denies every other path. A hook also saves each agent's reply to the run folder, so the main thread does not copy it.
+3. **Cloudflare's extra passes.** `cross-unit.cjs` also has lifecycle, entry-point, variant and dependency-parser passes. DESIGN §9 does not name them, and PROVENANCE lists `entry-*`. Proposal: leave these four out for now, and port the cross-unit pass, chains, history and the check of whether an advisory is reachable.
+4. **Secrets in the git history.** Proposal: `audit` also runs `gitleaks git`, locally. Secrets that are no longer in the current files go to their own section of the report (rule, file, commit, date, never the value), because a finding needs a file and a line that exist today. `review-changes` does not run it.
