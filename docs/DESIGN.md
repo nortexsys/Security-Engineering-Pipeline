@@ -200,7 +200,7 @@ So the most relevant catalogs are:
 - **Supply chain and CI:** `.github/workflows`, git hooks, secrets.
 - **Webhooks:** inbound email (CF `PROTOCOLS-RPC-AND-MESSAGING`).
 
-Rules to respect in the pilot project: the sensitive dossier stays outside the repo (it is public), The pilot only reads XXXWld. Because the repo is public, its threat model stays in the private dossier; nothing is added to the XXXWld repo.
+Rules to respect in the pilot project: the sensitive dossier stays outside the repo (it is public), and the pilot only reads XXXWld. Because the repo is public, its threat model stays in the private dossier; nothing is added to the XXXWld repo.
 
 ## 13. Out of scope for v1
 
