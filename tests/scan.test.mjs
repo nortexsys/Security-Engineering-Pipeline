@@ -71,7 +71,7 @@ test('each tool gives valid findings that the register accepts', (t) => {
     return result.findings;
   });
   assert.deepEqual(findings.map(({ title, category, cwe, severity, line }) => [title, category, cwe, severity, line]), [
-    ['Secret in the code: Generic API Key', 'exposed-secret', 'CWE-798', 'high', 2],
+    ['Secret in the code: generic-api-key', 'exposed-secret', 'CWE-798', 'high', 2],
     ['CVE-2019-10744 in lodash', 'vulnerable-dependency', 'CWE-1395', 'critical', 1],
     ['DS-0002: Image user should not be root', 'misconfiguration', 'CWE-unknown', 'high', 1],
     ['Secret in the code: AWS key', 'exposed-secret', 'CWE-798', 'critical', 2],
