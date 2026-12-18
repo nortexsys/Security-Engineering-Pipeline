@@ -1,5 +1,6 @@
 {
   "name": "security-engineering-pipeline",
+  "description": "Security review of your codebase by a team of Claude Code subagents.",
   "owner": {
     "name": "nortexsys"
   },

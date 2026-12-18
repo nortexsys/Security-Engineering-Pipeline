@@ -2,5 +2,5 @@ upstream/
 node_modules/
 .work/
 *.log
-# El expediente privado vive fuera del repo (~/.security-engineering-pipeline); por si acaso:
+# The private dossier lives outside the repo (~/.security-engineering-pipeline); this is a safeguard:
 .security-private/
