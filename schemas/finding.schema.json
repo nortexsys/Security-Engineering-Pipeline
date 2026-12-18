@@ -51,10 +51,13 @@
       "additionalProperties": false,
       "required": ["verdict", "reason"],
       "properties": {
-        "verdict": { "type": "string", "enum": ["confirmed", "unclear", "refuted"] },
+        "verdict": { "type": "string", "enum": ["confirmed", "primitive", "unclear", "refuted"] },
         "reason": { "type": "string", "minLength": 1, "visibleContent": true },
         "severity": { "type": "string", "enum": ["critical", "high", "medium", "low"] },
-        "score": { "type": "number", "minimum": 0, "maximum": 10 }
+        "score": { "type": "number", "minimum": 0, "maximum": 10 },
+        "evidence": { "type": "string", "minLength": 1, "visibleContent": true },
+        "would_need": { "type": "string", "minLength": 1, "visibleContent": true, "description": "Primitive only: what an attack needs besides this weakness." },
+        "would_give": { "type": "string", "minLength": 1, "visibleContent": true, "description": "Primitive only: what the attacker gets with it." }
       }
     },
     "history": {
