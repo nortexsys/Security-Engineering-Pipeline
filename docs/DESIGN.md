@@ -123,6 +123,8 @@ A finding keeps its id across runs while the defect is still present. That is ho
 {"ts":"2026-12-18T12:04:11+01:00","run_id":"r-20261218-1203-review","project":"github.com/example/project","command":"review-changes","agent":"diff-reviewer","model":"claude-sonnet-5-5","input":18234,"output":2310,"cache_write":40211,"cache_read":120933,"usd_equiv":0.21}
 ```
 
+Lines also carry `responses` (model responses counted) and `cache_write_1h` (the part of `cache_write` billed at the 1-hour price). `usd_equiv` is `null` for a model without a price. An agent used outside a run is logged with `run_id` and `command` set to `null`. A `pricing.json` in `~/.security-engineering-pipeline/` overrides single models and survives plugin updates.
+
 **Querying:** `/security-engineering-pipeline:usage` shows a table for today, the last 7 days and the month, with totals by project, command and agent. `usage --export csv` exports the log.
 
 **Budgets:** `config.json` accepts `budget.per_run_usd`, `budget.daily_usd` and `budget.mode`. Before starting, the `security-lead` compares its estimate with the budget and with what has already been spent today, and warns if it would go over.

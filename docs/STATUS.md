@@ -38,3 +38,34 @@ Both are reflected in DESIGN §3, §4, §6 and §10, PLAN Phase 4, PROVENANCE an
 - **Phase 1:** the docs say transcripts are written asynchronously and may lag, so the ledger must handle a transcript that is still incomplete when `SubagentStop` fires. `SessionEnd` hooks share a 1.5 s default budget. The docs use plugin-scoped agent names (`security-engineering-pipeline:<agent>`) in matchers; confirm the exact `agent_type` value with a real run.
 - **Phase 4:** `historian` needs `git log`, which would mean giving it Bash. Check whether Bash can be limited per subagent; otherwise have a script in `lib/` extract the history.
 - **Phase 5:** the Cloudflare benchmark needs Python 3 and runs `claude -p` itself. It is a development tool, not part of the plugin.
+
+## 2026-12-18: Phase 1 done
+
+**Done:** transcript reader, prices and ledger (`lib/ledger/`); run marker (`lib/run-context.mjs`); `SubagentStop`, `Stop` and `SessionEnd` hooks; `usage` skill with CSV export; `checkBudget()`; tests.
+
+**Acceptance**
+
+| Criterion | Result |
+|---|---|
+| A test subagent started from the plugin writes a correct line | Met. Real run with Claude Code 2.1.335: tokens identical to Claude Code's own totals in all four categories, and the same USD |
+| `usage` shows it | Met, run as `/security-engineering-pipeline:usage` |
+| Tests pass | Met: 26/26 on Windows (Node 18 and 24) and Linux (Node 18) |
+| Hook fields and transcript format checked in the documentation | Met, and confirmed against real transcripts |
+
+**What the check found, and how it is handled**
+
+- A response is written over several transcript lines that repeat the same usage. Each response id counts once; adding up every line would count it several times.
+- A transcript can lag behind the hook, and a resumed subagent fires `SubagentStop` again. Each event logs only the responses not logged yet; the state is in `~/.security-engineering-pipeline/sessions/`.
+- `agent_type` is the scoped name (`security-engineering-pipeline:<agent>`), as the matcher expects.
+- The main thread counts from `run-context.mjs open` to the end of the turn in which `close` is called. Workflow skills must call both, passing `${CLAUDE_SESSION_ID}`.
+
+**Limits:** usage from agents that are not part of the plugin is not logged. If the process is killed, its last responses may be missing. Regional (`us`) inference is priced at the global rate.
+
+### Pending decisions
+
+1. **Who controls the budget in a third-party repo** (DESIGN §5 and §6, needed by Phase 2). The budget is read from the reviewed repo's `.security/config.json`, as designed, so an untrusted repo could raise it or turn it off. Proposal: add a user-level `~/.security-engineering-pipeline/config.json` as the ceiling, and let a repo only lower it.
+
+### Notes for Phase 2
+
+- `lib/project-id.mjs` (Phase 2, task 1) already exists, because the log needs it. A git repository at the user's home folder is ignored, so it does not absorb the projects below it.
+- A remote that uses an SSH host alias (`git@my-alias:owner/repo`) gets a different id from the same repo cloned through `github.com`.
