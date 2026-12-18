@@ -39,9 +39,9 @@ Mantis paths are relative to `upstream/mantis/`; CF paths are relative to `upstr
 | `THREAT-MODEL.md` (format) | Adapt | `skills/threat-model` |
 | `UNIT-REVIEW.md`, `unit-review/*` (`plan-units`, `merge-units`, `cross-unit`, `final-report`, `candidate-rules`, `entry-*`, `chain`) | Adapt | `lib/unit-review/`, `agents/unit-reviewer.md`, `agents/chain-analyst.md` |
 | `DIFF-REVIEW.md`, `diff-review/*` (`build-packet`, `gate`, `review-schema.json`, `verify.md`) | Adapt | `lib/diff-review/`, `skills/review-changes`, `agents/diff-reviewer.md` |
-| `VALIDATION-AND-REPORTING.md`, `report-schema.json`, `validate-findings.cjs` | Adapt | `schemas/finding.schema.json`, `lib/validate/` |
+| `VALIDATION-AND-REPORTING.md`, `report-schema.json`, `validate-findings.cjs` | Adapt | `schemas/finding.schema.json`, `lib/validate/` (the schema interpreter is ported; the report checks are rewritten for our schema). The baseline format and the stable ids of `merge-units`/`gate` are in `lib/baseline.mjs` and `lib/findings.mjs` |
 | `advise.cjs` | Adapt | `lib/advise.mjs` (with real data from the usage log) |
-| `safe-git.cjs`, `safe-open.cjs`, `target-files.cjs` | Take | `lib/safe/` |
+| `safe-git.cjs`, `safe-open.cjs`, `target-files.cjs` | Take (done, unchanged) | `lib/safe/`; the tests that need scripts of later phases are left out until those are ported |
 | `deps/*` (OSV) | Take | `lib/deterministic/deps/` |
 | `prompt-parts.md` | Adapt | shared block in every agent prompt |
 | `org-context.cjs`, `ORG-CONTEXT-TEMPLATE.md` | Idea | organization context in `config.json` |
