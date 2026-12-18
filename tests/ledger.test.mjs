@@ -227,19 +227,29 @@ test('usage: exports CSV with quoting', (t) => {
   assert.ok(line.includes(',r,"a,""b""",audit,verifier,m,1,1000,1,2,0,3,1.5'));
 });
 
-test('budget: defaults, project config and invalid values', (t) => {
+test('budget: the user sets the ceiling and a project can only lower it', (t) => {
   const dir = tempDir(t);
-  assert.deepEqual(loadBudget(dir), { per_run_usd: 25, daily_usd: 40, mode: 'warn' });
+  const home = path.join(dir, 'home');
   mkdirSync(path.join(dir, '.security'));
-  const config = (value) => writeFileSync(path.join(dir, '.security', 'config.json'), JSON.stringify(value));
-  config({ scope: [] });
-  assert.equal(loadBudget(dir).daily_usd, 40);
-  config({ budget: { per_run_usd: 5 } });
-  assert.deepEqual(loadBudget(dir), { per_run_usd: 5, daily_usd: 40, mode: 'warn' });
-  config({ budget: { mode: 'maybe' } });
-  assert.throws(() => loadBudget(dir), /mode/);
-  config({ budget: { daily_usd: '40' } });
-  assert.throws(() => loadBudget(dir), /daily_usd/);
+  mkdirSync(home);
+  const project = (value) => writeFileSync(path.join(dir, '.security', 'config.json'), JSON.stringify(value));
+  const user = (value) => writeFileSync(path.join(home, 'config.json'), JSON.stringify(value));
+  const load = () => loadBudget(dir, home);
+
+  assert.deepEqual(load(), { per_run_usd: 25, daily_usd: 40, mode: 'warn' });
+  project({ scope: [] });
+  assert.deepEqual(load(), { per_run_usd: 25, daily_usd: 40, mode: 'warn' });
+  project({ budget: { per_run_usd: 5, mode: 'block' } });
+  assert.deepEqual(load(), { per_run_usd: 5, daily_usd: 40, mode: 'block' });
+  project({ budget: { per_run_usd: 1000, daily_usd: 1000, mode: 'off' } });
+  assert.deepEqual(load(), { per_run_usd: 25, daily_usd: 40, mode: 'warn' });
+  user({ budget: { per_run_usd: 100, mode: 'off' } });
+  assert.deepEqual(load(), { per_run_usd: 100, daily_usd: 40, mode: 'off' });
+
+  project({ budget: { mode: 'maybe' } });
+  assert.throws(load, /mode/);
+  project({ budget: { daily_usd: '40' } });
+  assert.throws(load, /daily_usd/);
 });
 
 test('budget: compares the estimate with the run and with today', (t) => {

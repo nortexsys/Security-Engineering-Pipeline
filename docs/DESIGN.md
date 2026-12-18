@@ -127,7 +127,7 @@ Lines also carry `responses` (model responses counted) and `cache_write_1h` (the
 
 **Querying:** `/security-engineering-pipeline:usage` shows a table for today, the last 7 days and the month, with totals by project, command and agent. `usage --export csv` exports the log.
 
-**Budgets:** `config.json` accepts `budget.per_run_usd`, `budget.daily_usd` and `budget.mode`. Before starting, the `security-lead` compares its estimate with the budget and with what has already been spent today, and warns if it would go over.
+**Budgets:** the user's `~/.security-engineering-pipeline/config.json` sets the ceiling. The reviewed repo's `.security/config.json` can only lower the limits or make the mode stricter, because the repo may not be trusted. Both files accept `budget.per_run_usd`, `budget.daily_usd` and `budget.mode`. Before starting, the `security-lead` compares its estimate with the budget and with what has already been spent today, and warns if it would go over.
 
 Defaults (API-equivalent USD, to be recalibrated after the pilot with real data):
 
