@@ -1,3 +1,27 @@
 {
-  "hooks": {}
+  "description": "Usage log: records the tokens used by the department's agents and by the main thread during a run.",
+  "hooks": {
+    "SubagentStop": [
+      {
+        "matcher": "^security-engineering-pipeline:",
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/lib/ledger/hook.mjs"], "timeout": 20 }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/lib/ledger/hook.mjs"], "timeout": 20 }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/lib/ledger/hook.mjs"] }
+        ]
+      }
+    ]
+  }
 }
