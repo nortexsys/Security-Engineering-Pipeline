@@ -33,7 +33,8 @@ hooks/hooks.json  usage log (SubagentStop, Stop)
 lib/              deterministic Node scripts (ledger, dossier, baseline, deterministic, diff-review, unit-review, validate, safe)
 schemas/          finding contract
 pricing.json      per-model prices for the USD equivalent
-tests/            node --test
+scripts/          development only: vendor-upstream, run-tests
+tests/            npm test (runs node --test on tests/ only, never on upstream/)
 docs/             DESIGN, PLAN, PROVENANCE, STATUS, bench/, pilot-xxxwld.md
 upstream/         pinned sources (git-ignored, read-only)
 ```
