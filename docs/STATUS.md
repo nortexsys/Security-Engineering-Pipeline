@@ -205,3 +205,8 @@ Fixed after the first run and seen working in the second: the report showed abso
 - `incremental`: `audit.mjs start --incremental` runs the steps of the audit on the units that the baseline marks as stale. The estimate counts only those.
 - `ask`: `lib/ask.mjs` prints the threat model, the map and the findings for the files of the question. The main thread answers, with no agents and no editing tools, and the usage log counts it.
 - Fixed while testing: on Windows a rename can fail for a moment when another program holds the file (seen once in the tests). Writes to the dossier now try again for about 2.5 seconds.
+- Fixed after the CI of c140dc8: `ask` took the files for being outside the project when its folder was reached by a link or by a short Windows name.
+
+Tests: 237 pass and 9 are skipped on Windows. They simulate the agents. The scanners ran for real on one change; `review-changes`, `incremental` and `ask` have not run with real agents yet.
+
+**Pending decision (Álvaro): how to run the benchmark.** The plan says to run Cloudflare's `bench/`. Its runner needs Linux (`fcntl`, `/proc`, process groups), so it does not run on native Windows, and it has no arm for our plugin, which needs the hook, the scanners and the verifier. Proposal: a small runner of our own in `bench/` (development only) that uses their cases, their control prompt and their grading prompt, on a sample of the `dev` cases. It downloads the commits of the cases from GitHub and starts many sessions, so it needs permission and an estimate.
