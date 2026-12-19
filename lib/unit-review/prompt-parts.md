@@ -49,6 +49,16 @@ Set the severity from three facts: what the defect gives the attacker beyond wha
 - `medium`: the gain stays within one tenant, or the attack needs strong preconditions.
 - `low`: the gain is the attacker's own data or account, or it is minor (a missing limit, a narrow race, data of low value), or the attack needs very strong preconditions.
 
+## DIFF_SEVERITY
+
+### Severity
+
+- `critical`: an unauthenticated or low-privilege attacker gets code execution, an authentication bypass, or broad read or write access to the data of other principals.
+- `high`: an attacker crosses a trust boundary with a serious result: the data of another user or tenant, more privilege, secrets, stored script injection, memory corruption, a stop of a shared service with one small request, or a security control that the change drops or lets fail open without an error (a certificate, signature, or token check, authentication, an allowlist or an address filter).
+- `medium`: a real defect with strong preconditions or a limited result.
+- `low`: a small result: a missing limit, a narrow race, data of low value.
+- Rate the result for a deployment that uses the changed code as its documentation describes. Do not lower the severity because only some deployments use the feature. Do not lower it because the attacker needs the position that the code is there to defend against (a network position for transport security, a hostile server for a client, a hostile file or message for a parser).
+
 ## CONFIDENCE
 
 ### Confidence
