@@ -310,3 +310,15 @@ test('an accepted finding cannot be hidden behind by wording: another defect nea
   assert.notEqual(found.id, known.id);
   assert.equal(found.status, 'open');
 });
+
+test('the reporter sees the facts for the owner apart from the gaps', async (t) => {
+  const target = project(t);
+  let seen;
+  await audit(target, {
+    reporter: (text) => {
+      seen = text;
+      return ANSWERS.reporter(text);
+    },
+  });
+  assert.match(seen, /## Gaps\n\n- The scanner trivy did not run[^\n]*\n\n## Facts for the owner\n\n[^\n]*not gaps\.\n\n- \S/);
+});
