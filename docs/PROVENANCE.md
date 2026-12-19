@@ -47,7 +47,7 @@ Mantis paths are relative to `upstream/mantis/`; CF paths are relative to `upstr
 | `org-context.cjs`, `ORG-CONTEXT-TEMPLATE.md` | Idea | organization context in `config.json` |
 | `DELEGATION.md`, `delegate/run-agents.cjs` | Drop | we use Claude Code's native subagents |
 | Six-phase audit (`RECONNAISSANCE.md`, `HUNTING.md`, `validate-coverage-ledger.cjs`) | Drop in v1 | later, together with the sandbox |
-| `bench/` | Take (as a measuring tool) | `bench/` or run from `upstream/` |
+| `bench/` | Adapt (done, development only) | `scripts/bench/`: the case builder, the control and grading prompts (read from `upstream/`) and the measures. Rewritten in Node.js, since the original runner needs Linux |
 | `containers/` | Take | `containers/` (recommended for third-party repos) |
 
 ## Álvaro's ASOC proposal
