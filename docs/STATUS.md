@@ -242,4 +242,12 @@ Tests: 246 pass and 9 are skipped on Windows.
 
 - **Checking only what would block in `review-changes`:** proposed, not started.
 
-**Next:** Álvaro gives the address and the branch. Then `setup` and the threat model.
+- **Scope, dates and limits of the two audits:** the estimates are ready and Álvaro decides. Nothing has started. Both audits together are over the per-run and daily budgets (warn mode) and do not fit in what is left of the subscription's weekly limit.
+- **OSV and dependency source:** both stay off in both audits unless Álvaro allows them for both.
+
+### Done
+
+- **Local clone and `setup`** (tasks 1 and 2): the clone is outside this repository and is only read. The dossier is private.
+- **Threat model, approved by Álvaro (2026-12-19)** and saved in the private dossier. It was the first run of the `threat-model` skill with a real agent: 1 agent, about 2 minutes, $0.54 equivalent. The agent's draft missed principals, one surface and the accepted risks that the project's own documents already record, and had two wrong paths that `status` reported. They were added by hand before the review. The owner answered the questions in one message.
+
+**Next:** Álvaro approves the estimate, scope and dates. Then both audits run apart, neither with access to the results of the other.
