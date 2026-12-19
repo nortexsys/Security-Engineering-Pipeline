@@ -183,7 +183,7 @@ What an audit found before counts as known only when that audit was made on a co
 7. `chain-analyst`: cross-unit pass, reachability of the known advisories, and chains. New findings go through the `verifier` too.
 8. `reporter`: report, SARIF, new baseline and learnings.
 
-**`incremental`:** same as `audit`, but only on the units the baseline marks as stale. Findings from the other units are carried over.
+**`incremental`:** same as `audit`, but only on the units the baseline marks as stale. Findings from the other units are carried over, and a scanner result that has its verdict is not verified again. A changed threat model makes every unit stale. The past fixes and OSV are left to the full audit.
 
 ## 10. Security of the tool itself
 

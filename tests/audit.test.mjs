@@ -325,3 +325,71 @@ test('the reporter sees the facts for the owner apart from the gaps', async (t) 
   });
   assert.match(seen, /## Gaps\n\n- The scanner trivy did not run[^\n]*\n\n## Facts for the owner\n\n[^\n]*not gaps\.\n\n- \S/);
 });
+
+// Three files in three units.
+const WIDE = Object.fromEntries(['a', 'b', 'c'].map((folder) => [`${folder}/app.js`, `${'x'.repeat(99)}\n`.repeat(600)]));
+const at = (folder, values = {}) => finding({ file: `${folder}/app.js`, path: [{ kind: 'sink', file: `${folder}/app.js`, line: 2, description: 'Here.' }], ...values });
+const perUnit = (text) => ({ findings: ['a', 'b', 'c'].filter((folder) => text.includes(`--- file: ${folder}/app.js`)).map((folder) => at(folder)) });
+const quiet = { scan: async () => ({ summary: { tools: {}, warnings: [] }, findings: {} }), historySecrets: async () => ({ status: 'ok', secrets: [] }) };
+
+async function wide(target, answers = {}, options = {}, tools = quiet) {
+  const all = { ...ANSWERS, 'unit-reviewer': perUnit, ...answers };
+  const seen = {};
+  let step = await start({ session: SESSION, cwd: target.root, home: target.home, ...options }, tools);
+  while (step.status !== 'done') {
+    for (const agent of step.agents) {
+      const text = readFileSync(/is the file (.+?\.md)\. Read it/.exec(agent.prompt)[1], 'utf8');
+      (seen[runAgent(target, agent, all)] ??= []).push(text);
+    }
+    step = next({ session: SESSION, home: target.home });
+  }
+  return { result: step, seen };
+}
+
+test('an incremental audit reviews the changed unit and carries the rest over', async (t) => {
+  const target = project(t, WIDE);
+  await wide(target);
+  const before = loadFindings(target.dossier);
+  assert.equal(before.length, 3);
+  const nothing = await start({ session: SESSION, cwd: target.root, home: target.home, incremental: true }, quiet);
+  assert.match(nothing.nothing, /No reviewed file changed/);
+
+  writeFileSync(path.join(target.root, 'b/app.js'), `${'y'.repeat(99)}\n`.repeat(600));
+  let scans = 0;
+  const scanner = { ...quiet, scan: async () => {
+    scans += 1;
+    return { summary: { tools: {}, warnings: [] }, findings: { semgrep: [at('a', { title: 'Missing ownership check again' }), at('c', { title: 'Something else', category: 'other', cwe: 'CWE-1', line: 300 })] } };
+  } };
+  const { result, seen } = await wide(target, {}, { incremental: true }, scanner);
+  assert.equal(scans, 1);
+  assert.equal(seen['unit-reviewer'].length, 1);
+  assert.match(seen['unit-reviewer'][0], /--- file: b\/app\.js/);
+  assert.match(seen['unit-reviewer'][0], /- a\/app\.js \(600 lines/, 'the reviewer knows the other files');
+  assert.deepEqual([result.reviewed_units, result.current_units, result.carried], [1, 2, 2]);
+  const checked = seen.verifier.join('\n');
+  assert.match(checked, /b\/app\.js:2/);
+  assert.match(checked, /Something else/, 'a new result of a scanner is checked, also in an unchanged file');
+  assert.doesNotMatch(checked, /a\/app\.js:2/, 'what has its verdict is not checked again');
+  assert.match(reportOf(result), /## Carried over from earlier audits\n[\s\S]*a\/app\.js:2/);
+  const baseline = loadBaseline(target.dossier);
+  assert.deepEqual(Object.keys(baseline.files).sort(), ['a/app.js', 'b/app.js', 'c/app.js']);
+  assert.equal(baseline.findings.length, 4);
+  const units = [{ id: 'x', files: Object.keys(baseline.files) }];
+  assert.deepEqual(staleUnits(baseline, target.root, units, { threatModel: baseline.threat_model }), []);
+});
+
+test('a unit that nobody could review stays stale for the next incremental audit', async (t) => {
+  const target = project(t, WIDE);
+  await wide(target);
+  writeFileSync(path.join(target.root, 'b/app.js'), `${'y'.repeat(99)}\n`.repeat(600));
+  const { result } = await wide(target, { 'unit-reviewer': () => 'no' }, { incremental: true });
+  assert.ok(result.gaps.some((gap) => /unit-reviewer/.test(gap)));
+  assert.deepEqual(Object.keys(loadBaseline(target.dossier).files).sort(), ['a/app.js', 'c/app.js']);
+});
+
+test('an incremental audit needs a baseline and takes no scope', async (t) => {
+  const target = project(t, WIDE);
+  const run = (options) => start({ session: SESSION, cwd: target.root, home: target.home, incremental: true, ...options }, quiet);
+  await assert.rejects(run(), /run a full audit first/);
+  await assert.rejects(run({ scope: ['a'] }), /has no scope/);
+});
