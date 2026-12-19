@@ -228,4 +228,18 @@ Table and limits: `docs/bench/2026-12-19-review-changes.md`. The sample is small
 
 Tests: 246 pass and 9 are skipped on Windows.
 
-**Next: Phase 6**, the pilot on another project.
+## 2026-12-19: Phase 6 started
+
+### Decisions
+
+- **Decided by Álvaro (2026-12-19): the pilot is a comparison.** Our `audit` and Cloudflare's audit read the same commit of one real project. Mantis comes later, and only if we pass. Why: in the benchmark we detected the same as Cloudflare's skill at 3.6 times its cost, and its skill already has a full audit, an incremental one, a threat model and a second check.
+- **Decided by Álvaro (2026-12-19): the stop rule.** We go on only if our audit finds real defects that Cloudflare's does not see, or if he really uses the register for some weeks. If not, he uses Cloudflare's, and we keep at most the register, the scanners and the cost control.
+- **Decided by Álvaro (2026-12-19): Phase 7 is on hold** until that decision.
+
+### Pending decisions
+
+- **The criteria of the comparison** (`docs/PLAN.md`, Phase 6): what a real defect is, who judges it blind, and when each part of the stop rule is met. Proposed, waiting for Álvaro's approval. No audit starts before it.
+- **A second run of Cloudflare's audit** if our exclusive defects pass the first step. One run finds about half of what several find, so exclusive defects from one run of each can be chance. Part of the same approval.
+- **Checking only what would block in `review-changes`:** proposed, not started.
+
+**Next:** Álvaro approves the criteria and gives the address and the branch. Then `setup` and the threat model.
