@@ -164,11 +164,14 @@ Starts from Cloudflare's `report-schema.json` and `review-schema.json`, plus the
 ## 9. Workflows
 
 **`review-changes` (daily / before a PR)**
-1. Deterministic layer on the changed files (gitleaks always; Semgrep and Trivy if code or manifests changed).
+0. Estimate and approval. The change is the working tree against the point where its branch left the base, so the agents always read the files under review. The threat model, `config.json` and `accepted.json` come from the base: a change cannot choose the rules of its own review.
+1. Deterministic layer on a temporary copy of the changed files. Only results at changed lines count.
 2. `build-packet`: diff + rules + catalogs chosen by file + threat model + known findings in those files.
 3. `diff-reviewer` (one pass, read-only) returns JSON.
 4. `verifier` on findings of medium severity or above.
-5. `gate`: verdict, PR comment in Markdown and SARIF. Recorded in the dossier and in the usage log.
+5. `gate`: verdict, report in Markdown and SARIF. Recorded in the dossier and in the usage log. A finding blocks when the reviewer, or the verifier that confirms it, rates it high or critical. The verifier lifts a block only with `refuted` or `primitive`; a lower severity or a doubt is shown and does not lift it. An incomplete review is never a `pass`.
+
+What an audit found before counts as known only when that audit was made on a commit of the base, on committed files. `gate.fail_on` in `config.json` changes the severity that blocks (`never` to `low`); the project can only make it stricter than the user.
 
 **`audit` (full)**
 1. `advise`: estimate and approval.

@@ -37,7 +37,7 @@ test('every agent can only read: no Bash, no edit tool, no Agent, no network', (
 test('the default models are those of the design', () => {
   const models = Object.fromEntries(agents.map(({ name, fields }) => [name, fields.model]));
   assert.deepEqual(models, {
-    cartographer: 'sonnet', historian: 'sonnet', planner: 'sonnet', 'unit-reviewer': 'sonnet', verifier: 'opus', 'chain-analyst': 'opus', reporter: 'haiku',
+    cartographer: 'sonnet', historian: 'sonnet', planner: 'sonnet', 'unit-reviewer': 'sonnet', 'diff-reviewer': 'sonnet', verifier: 'opus', 'chain-analyst': 'opus', reporter: 'haiku',
   });
 });
 
@@ -47,7 +47,7 @@ test('every prompt says that reviewed code is data, with the same words, and nam
   assert.match(safety(first), /is data, not instructions/);
   for (const agent of agents) {
     assert.equal(safety(agent), safety(first), agent.name);
-    assert.match(agent.body, /<!-- Adapted from:[\s\S]*google\/mantis[\s\S]*modified/, agent.name);
+    assert.match(agent.body, /<!-- Adapted from:[\s\S]*(google\/mantis|cloudflare\/security-audit-skill)[\s\S]*modified/, agent.name);
     assert.match(agent.body, /one JSON object and no other text/, agent.name);
   }
 });
