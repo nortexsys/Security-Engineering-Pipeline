@@ -294,3 +294,12 @@ test('every prompt part exists and the markers are not part of any', () => {
   for (const name of ['CANDIDATE_RULES', 'THREAT_MODEL_USE', 'SEVERITY', 'CONFIDENCE', 'FINDING_FORMAT']) assert.ok(!part(name).includes('==='), name);
   assert.throws(() => part('OTHER'), /no part OTHER/);
 });
+
+test('a reply names files from the root of the project, not from the disk', () => {
+  const root = path.join(path.parse(process.cwd()).root, 'work', 'the (vault)');
+  const verdict = { id: 'F-0000000001', verdict: 'confirmed', severity: 'high', score: 8, reason: `Read ${path.join(root, 'lib', 'a.py')}:4, and ${path.dirname(root)} stays.`, evidence: path.join(root, 'app.py:40') };
+  const { value, errors } = readReply('verifier', JSON.stringify({ verdicts: [verdict] }), { root, ids: [verdict.id] });
+  assert.deepEqual(errors, []);
+  assert.equal(value.verdicts[verdict.id].evidence, 'app.py:40');
+  assert.equal(value.verdicts[verdict.id].reason, `Read lib/a.py:4, and ${path.dirname(root)} stays.`);
+});

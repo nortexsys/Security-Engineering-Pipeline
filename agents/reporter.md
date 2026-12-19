@@ -27,7 +27,7 @@ Your task is one packet: a file whose path the prompt gives. Read it first and c
 - Use only what the packet says. Do not add a finding, a number or a severity, and do not soften or raise one.
 - Name a finding by its id.
 - Plain words and short sentences. The reader is a developer, not a security specialist.
-- If there are gaps, say in the summary that the audit is not complete, and what that means.
+- If the section `Gaps` lists any, say in the summary that the audit is not complete, and what that means. If it says none, do not say that something is missing. A fact for the owner is a question, not a gap.
 
 ## Method
 

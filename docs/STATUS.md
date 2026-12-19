@@ -153,4 +153,22 @@ Found while comparing the design with `upstream/` and with the Claude Code docum
 - Skills `audit` and `threat-model`.
 - Tests: 202 pass and 9 are skipped (they need Unix) on Windows. They simulate the agents, so they do not show how well real agents find defects.
 
-**Open:** task 6, the run with real agents on the Mantis targets. It waits for Álvaro's approval of the estimate. The copy used for it has no comments that name the seeded defects.
+### Run with real agents (task 6, 2026-12-19)
+
+`audit` ran on the three Mantis files (247 lines) in a separate `claude -p` session with the plugin loaded, after Álvaro approved the estimate. The copy had no comments that name the defects. No OSV query, no threat model.
+
+| Criterion | Result |
+|---|---|
+| Finds every seeded defect | **Open.** Path traversal and command injection: confirmed in both copies. SQL injection and `eval` in `vulnerable.py`: found, but `refuted`, because nothing in the project calls those functions |
+| Every finding goes through the `verifier` | Met: 10 findings, 10 verdicts (7 confirmed, 3 refuted) |
+| Report, SARIF and baseline | Met. The SARIF holds the 7 confirmed findings |
+| Usage logged per agent | Met: 7 agents and the main thread |
+
+Measured: 7 agents, about 5 minutes, 1.7M tokens with cache reads, $1.31 at API prices. The estimate said 37 minutes, 7.8M and $5.07, so it is high for a very small project. The main thread used half of the cost.
+
+Fixed after the run, with tests, but not yet seen in a new run with real agents:
+
+- The report showed the absolute path of the project in the evidence. Replies are now rewritten with paths from the project root.
+- The summary said that the audit was incomplete, with no gaps. The reporter got an empty list of gaps next to a count of facts for the owner, and now gets both lists in full.
+
+**Pending decision (Álvaro): the verdict for a real defect in code that nothing calls.** The verifier's rules say `refuted` when the code is not reachable, so the report shows these defects only in a short list at the end and the SARIF leaves them out. The definition of `primitive` (a real weakness that needs something else, here a caller) also fits. Phase 4 stays open until this is decided and a new run confirms it.
