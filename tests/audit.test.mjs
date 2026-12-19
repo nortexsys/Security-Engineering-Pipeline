@@ -181,6 +181,9 @@ test('two primitives go to the chain step, and the chain is verified too', async
   assert.equal(result.counts.primitive, 3);
   assert.equal(result.counts.confirmed, 1);
   assert.match(reportOf(result), /\*\*Chain of:\*\* F-\w+ → F-\w+/);
+  assert.match(reportOf(result), /## Weaknesses that cannot be exploited alone\n[\s\S]*An attack would also need:/);
+  const { results } = JSON.parse(readFileSync(result.files.sarif, 'utf8')).runs[0];
+  assert.equal(results.filter(({ message }) => message.text.includes('Cannot be exploited alone; it would need:')).length, 3);
 });
 
 test('a second audit keeps the ids, skips the map and the decided findings, and names what nobody reported again', async (t) => {
