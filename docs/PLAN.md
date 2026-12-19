@@ -93,7 +93,7 @@ We go on only if one of these is true:
 
 If neither is true, Álvaro uses Cloudflare's skill, and we keep at most a thin layer: register, scanners and cost control.
 
-### Criteria (PROPOSED, not approved yet)
+### Criteria (approved by Álvaro, 2026-12-19)
 
 Nothing here changes after the first audit starts.
 
