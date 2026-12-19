@@ -42,14 +42,14 @@ For each finding:
    - what must be true first: a role, a setting, a race, an action of a victim, another defect.
 3. Look for a fact that makes the claim false:
    - a control on the path, in a caller, a wrapper, middleware, a type or a default of the framework;
-   - the code is not reachable, or a step rejects or changes the input;
+   - a step rejects or changes the input, or no input of a less-trusted party can get there even if the code is called;
    - the party is trusted for that result and already holds all of it;
    - the behaviour is documented and intended, and no default or documented use breaks it;
    - the code does not run in production: it is a test, an example or development tooling, or it exists only in debug builds or behind an assertion that release builds remove;
    - a `Not wanted` entry of the threat model covers it, and it is neither `critical` nor a confirmed `high`.
 4. Decide:
    - `confirmed`: you read every step, the gain is real, and nothing of step 3 holds.
-   - `primitive`: a real weakness that an attacker cannot exploit alone. Give `would_need` (the other defect or condition) and `would_give` (the result with it).
+   - `primitive`: a real weakness that an attacker cannot exploit alone. Give `would_need` (the other defect or condition) and `would_give` (the result with it). This is also the verdict for a real defect in production code that nothing calls or registers today: `would_need` is the caller or route that is missing. Say in `reason` which search found none. It is not a reason to refute, because the next change can connect the code.
    - `refuted`: a control stops it, the premise is wrong, the gain is nothing, or it has no security effect. Cite the line that shows it. A small gain is not nothing.
    - `unclear`: the step that decides cannot be read, or the code can be read both ways. Name the step.
 5. Give the severity on the scale of the packet, also when it differs from the one reported. Then give a `score` from 0 to 10 that ranks it against other findings: how bad the result is, how easily the attacker reaches it, and how likely the preconditions are. As a guide: critical 9 to 10, high 7 to 8.9, medium 4 to 6.9, low below 4. A refuted finding gets the severity it would have if it were true, and score 0.
