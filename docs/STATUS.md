@@ -191,3 +191,14 @@ Fixed after the first run and seen working in the second: the report showed abso
 
 - **Phase 5:** GitHub cancels some macOS jobs of the CI. A red run with only cancelled jobs is not a failed test.
 - **After the pilot:** Cloudflare's lifecycle, entry-point, variant and dependency-parser passes.
+
+## Phase 5 in progress
+
+### Decisions
+
+- **Decided by Álvaro (2026-12-19): in `review-changes` the verifier lifts a block only with `refuted` or `primitive`.** Cloudflare advises against a second check when the gate blocks on `high`: they measured that the checker lowers the severity of real defects and about a quarter of the correct blocks are lost. DESIGN §9 sends every finding of medium severity or above to the verifier. So the verifier stays, and a lower severity or `unclear` is shown in the report without lifting the block.
+
+### Built so far
+
+- `review-changes`: `lib/diff-review/`, `lib/review-changes.mjs`, the `diff-reviewer` agent and the skill. It runs on the same driver as `audit`.
+- The scanners read a temporary copy of the changed files, which gets an empty git repository of its own. Without it Semgrep looks for a repository above the folder, and it did not finish in five minutes when the home folder was one.
