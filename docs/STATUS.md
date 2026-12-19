@@ -192,7 +192,7 @@ Fixed after the first run and seen working in the second: the report showed abso
 - **Phase 5:** GitHub cancels some macOS jobs of the CI. A red run with only cancelled jobs is not a failed test.
 - **After the pilot:** Cloudflare's lifecycle, entry-point, variant and dependency-parser passes.
 
-## Phase 5 in progress
+## 2026-12-19: Phase 5 done
 
 ### Decisions
 
@@ -207,6 +207,25 @@ Fixed after the first run and seen working in the second: the report showed abso
 - Fixed while testing: on Windows a rename can fail for a moment when another program holds the file (seen once in the tests). Writes to the dossier now try again for about 2.5 seconds.
 - Fixed after the CI of c140dc8: `ask` took the files for being outside the project when its folder was reached by a link or by a short Windows name.
 
-Tests: 237 pass and 9 are skipped on Windows. They simulate the agents. The scanners ran for real on one change; `review-changes`, `incremental` and `ask` have not run with real agents yet.
+- `scripts/bench/`: our own runner for Cloudflare's benchmark, approved by Álvaro on 2026-12-19 with a limit of $25. Theirs needs Linux and has no arm for this plugin.
+- Fixed after the first review with real agents: the report did not say how many results each scanner gave, and the summary then said that there were none.
 
-**Pending decision (Álvaro): how to run the benchmark.** The plan says to run Cloudflare's `bench/`. Its runner needs Linux (`fcntl`, `/proc`, process groups), so it does not run on native Windows, and it has no arm for our plugin, which needs the hook, the scanners and the verifier. Proposal: a small runner of our own in `bench/` (development only) that uses their cases, their control prompt and their grading prompt, on a sample of the `dev` cases. It downloads the commits of the cases from GitHub and starts many sessions, so it needs permission and an estimate.
+### Acceptance
+
+| Criterion | Result |
+|---|---|
+| `review-changes` detects no less than the original skill | Met: 7 of 8 each. Ours blocks 5 of them and the original 3 |
+| No more false positives on the `fix` and `benign` cases | Met by cases: 2 of 16 with a finding each, and none blocked. By findings, ours gave 3 and the original 2 |
+| Each arm's cost is in the usage log | Met: commands `bench-control`, `bench-original`, `bench-ours` and `bench-judge` |
+
+Table and limits: `docs/bench/2026-12-19-review-changes.md`. The sample is small (8 defects, one repetition), so it shows that ours is not clearly worse, not that it is better.
+
+**Limits**
+
+- `review-changes` costs 3.6 times as much as the original ($0.28 against $0.08 for each change) and takes about 2 minutes and 20 seconds against 21 seconds.
+- `incremental` has not run with real agents: its tests simulate them. `review-changes` and `ask` have.
+- The estimate is still too high until a role has three measured samples: it said 11 minutes and $0.66 for a change that took 2 minutes and $0.31.
+
+Tests: 246 pass and 9 are skipped on Windows.
+
+**Next: Phase 6**, the pilot on XXXWld.
