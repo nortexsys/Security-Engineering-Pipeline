@@ -202,3 +202,6 @@ Fixed after the first run and seen working in the second: the report showed abso
 
 - `review-changes`: `lib/diff-review/`, `lib/review-changes.mjs`, the `diff-reviewer` agent and the skill. It runs on the same driver as `audit`.
 - The scanners read a temporary copy of the changed files, which gets an empty git repository of its own. Without it Semgrep looks for a repository above the folder, and it did not finish in five minutes when the home folder was one.
+- `incremental`: `audit.mjs start --incremental` runs the steps of the audit on the units that the baseline marks as stale. The estimate counts only those.
+- `ask`: `lib/ask.mjs` prints the threat model, the map and the findings for the files of the question. The main thread answers, with no agents and no editing tools, and the usage log counts it.
+- Fixed while testing: on Windows a rename can fail for a moment when another program holds the file (seen once in the tests). Writes to the dossier now try again for about 2.5 seconds.
