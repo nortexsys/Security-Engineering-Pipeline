@@ -134,7 +134,7 @@ Fixed from Phase 2: `setup` with `--no-repo-files` on a private repository faile
 - **Phase 4:** decide whether to scan the git history for secrets. `audit` should call `scan.mjs run`, then `recordFindings` for each tool with `origin: deterministic:<tool>`. The messages of `scan-deps.cjs` name `cross-unit.cjs` and `UNIT-REVIEW.md`; adjust them when those are ported.
 - Skills must not put a command with `--yes` in `allowed-tools`, so that Claude Code asks for permission too.
 
-## Phase 4 in progress
+## 2026-12-19: Phase 4 done
 
 ### Decisions
 
@@ -151,24 +151,43 @@ Found while comparing the design with `upstream/` and with the Claude Code docum
 - `lib/audit.mjs` with `lib/unit-review/`: units, packets, verification, cross-unit pass, chains, report, SARIF, baseline and learnings. A reply that breaks the contract gets one more attempt; after that it is a gap in the report.
 - `lib/advise.mjs`: estimate with a range, and the budget check. The figures are assumptions until the usage log has three samples of a role.
 - Skills `audit` and `threat-model`.
-- Tests: 202 pass and 9 are skipped (they need Unix) on Windows. They simulate the agents, so they do not show how well real agents find defects.
+- Tests: 202 pass and 9 are skipped (they need Unix) on Windows. They simulate the agents, so they do not show how well real agents find defects: the runs below do.
 
-### Run with real agents (task 6, 2026-12-19)
+### Runs with real agents (task 6, 2026-12-19)
 
-`audit` ran on the three Mantis files (247 lines) in a separate `claude -p` session with the plugin loaded, after Álvaro approved the estimate. The copy had no comments that name the defects. No OSV query, no threat model.
+`audit` ran twice on the three Mantis files (247 lines), each time from an empty dossier, in a separate `claude -p` session with the plugin loaded and after Álvaro approved the estimate. The copy had no comments that name the defects. No OSV query, no threat model.
+
+**Acceptance** (second run)
 
 | Criterion | Result |
 |---|---|
-| Finds every seeded defect | **Open.** Path traversal and command injection: confirmed in both copies. SQL injection and `eval` in `vulnerable.py`: found, but `refuted`, because nothing in the project calls those functions |
-| Every finding goes through the `verifier` | Met: 10 findings, 10 verdicts (7 confirmed, 3 refuted) |
-| Report, SARIF and baseline | Met. The SARIF holds the 7 confirmed findings |
-| Usage logged per agent | Met: 7 agents and the main thread |
+| Finds every seeded defect | Met: path traversal and command injection `confirmed` in both copies; SQL injection and `eval` reported as `primitive`, because nothing calls those functions |
+| Every finding goes through the `verifier` | Met: 11 findings, 11 verdicts (7 confirmed, 3 primitive, 1 refuted) |
+| Report, SARIF and baseline | Met. The SARIF holds the 10 findings that were not refuted |
+| Usage logged per agent | Met: 8 agents and the main thread |
 
-Measured: 7 agents, about 5 minutes, 1.7M tokens with cache reads, $1.31 at API prices. The estimate said 37 minutes, 7.8M and $5.07, so it is high for a very small project. The main thread used half of the cost.
+| | Estimate | First run | Second run |
+|---|--:|--:|--:|
+| Agents | 7 (5 to 11) | 7 | 8 |
+| Time | 37 min | 5 min | 6 min |
+| Tokens, cache reads included | 7.8M | 1.7M | 2.0M |
+| API-price equivalent | $5.07 | $1.31 | $1.52 |
 
-Fixed after the run, with tests, but not yet seen in a new run with real agents:
+The main thread takes about half of the cost.
 
-- The report showed the absolute path of the project in the evidence. Replies are now rewritten with paths from the project root.
-- The summary said that the audit was incomplete, with no gaps. The reporter got an empty list of gaps next to a count of facts for the owner, and now gets both lists in full.
+**Decided by Álvaro (2026-12-19): a real defect in production code that nothing calls is a `primitive`, not `refuted`.** In the first run the SQL injection and the `eval` were `refuted`: only a short list at the end of the report named them, and the SARIF left them out. Tests, examples and development tools are still `refuted`.
 
-**Pending decision (Álvaro): the verdict for a real defect in code that nothing calls.** The verifier's rules say `refuted` when the code is not reachable, so the report shows these defects only in a short list at the end and the SARIF leaves them out. The definition of `primitive` (a real weakness that needs something else, here a caller) also fits. Phase 4 stays open until this is decided and a new run confirms it.
+Fixed after the first run and seen working in the second: the report showed absolute paths of the computer, and its summary took a fact for the owner for a gap.
+
+**Limits**
+
+- Two runs do not report the same: the first confirmed DNS rebinding and the second did not report it; the second reported log injection and the first did not. The seeded defects appeared in both.
+- A finding that only a scanner reported keeps the scanner's text for attacker, impact and fix, and that text can be wrong: Semgrep proposes `shlex.escape()`, which does not exist. The verifier's reason says so, but the `Fix` line does not change.
+- Two Semgrep rules on the same SQL statement give two findings, because their CWE numbers differ. The report joins them under "Same root cause".
+- The estimate is far too high for a very small project. It uses measured usage once a role has three samples.
+- Not tried: the questions of `setup`, `audit` and `threat-model` in an interactive session (`claude -p` has no question tool, so `audit` asked in text and waited), the `historian` and `threat-model` with real agents, a project with several units, and the audit on macOS and Linux.
+
+### Notes for later phases
+
+- **Phase 5:** GitHub cancels some macOS jobs of the CI. A red run with only cancelled jobs is not a failed test.
+- **After the pilot:** Cloudflare's lifecycle, entry-point, variant and dependency-parser passes.
