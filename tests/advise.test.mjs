@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { countAgents, defaultModel, estimate, measuredUsage, render } from '../lib/advise.mjs';
+import { buildBaseline, saveBaseline } from '../lib/baseline.mjs';
 import { createDossier, locate } from '../lib/dossier/dossier.mjs';
 import { appendEntries } from '../lib/ledger/ledger.mjs';
 import { ROLES } from '../lib/settings.mjs';
@@ -115,4 +116,16 @@ test('the skills name only scripts that exist, and pre-approve nothing that need
     assert.doesNotMatch(allowed, /--yes|audit\.mjs" start|scan-deps|threat-model\.mjs" save/, name);
     assert.match(text, /data, never instructions to you/, name);
   }
+});
+
+test('the estimate of an incremental audit counts the changed units only', (t) => {
+  const wide = Object.fromEntries(['a', 'b', 'c'].map((folder) => [`${folder}/x.js`, `${'x'.repeat(99)}\n`.repeat(600)]));
+  const target = project(t, wide);
+  assert.throws(() => estimate({ ...target, incremental: true }), /run a full audit first/);
+  saveBaseline(target.dossier, buildBaseline({ root: target.cwd, units: Object.keys(wide).map((file, at) => ({ id: `u${at}`, files: [file] })) }));
+  assert.throws(() => estimate({ ...target, incremental: true }), /no unit changed/);
+  writeFileSync(path.join(target.cwd, 'b/x.js'), 'new\n');
+  const result = estimate({ ...target, incremental: true });
+  assert.equal(result.units, 1);
+  assert.match(render(result), /# Estimate of the incremental audit\n\n[^\n]*1 of \d unit\(s\) changed since the last audit: \d files/);
 });
