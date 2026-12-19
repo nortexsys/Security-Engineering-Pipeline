@@ -9,7 +9,7 @@ import { createDossier, locate, threatModelPath } from '../lib/dossier/dossier.m
 import { recordFindings, setVerifications } from '../lib/findings.mjs';
 import { openRunOf } from '../lib/ledger/session.mjs';
 import { openRun } from '../lib/run-context.mjs';
-import { finding, repository, tempDir } from './helpers.mjs';
+import { finding, link, repository, tempDir } from './helpers.mjs';
 
 function project(t) {
   const dir = tempDir(t);
@@ -37,6 +37,14 @@ test('the context holds what the dossier knows about the named paths, and no mor
   assert.match(text, /read 1 file\(s\) here; 1 of them changed since/);
   assert.match(context(target), /lib\/db\.js/, 'without a path, everything');
   assert.throws(() => context({ ...target, paths: ['../other'] }), /outside the project/);
+});
+
+test('a project that is reached by a link has the same paths', (t) => {
+  const target = project(t);
+  const other = path.join(tempDir(t), 'link');
+  if (!link(t, target.cwd, other, 'junction')) return;
+  recordFindings(target.dossier, [finding()], { origin: 'agent:unit-reviewer' });
+  for (const paths of [['src'], [path.join(other, 'src', 'app.js')]]) assert.match(context({ ...target, cwd: other, paths }), /Missing ownership check/);
 });
 
 test('without a dossier there is an answer, not an error', (t) => {
