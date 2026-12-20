@@ -238,16 +238,16 @@ Tests: 246 pass and 9 are skipped on Windows.
 - **Approved by Álvaro (2026-12-19), before any result exists: the criteria of the comparison** (`docs/PLAN.md`, Phase 6): what a real defect is, who judges it blind, and when each part of the stop rule is met. They do not change after the first audit starts.
 - **Part of the same approval: a second run of Cloudflare's audit** if our exclusive defects pass the first step. One run finds about half of what several find, so exclusive defects from one run of each can be chance. That run still needs its own estimate and approval.
 - **Approved by Álvaro (2026-12-20): the estimate and the conditions of both audits.** They start from 2026-12-24, when the subscription's weekly limit starts again: ours first, Cloudflare's in the next 5-hour window. Both leave out the same two folders, which do not ship. No OSV query and no download of dependency source in either, so neither checks for dependencies with known defects. No container: the code is the owner's own, and the agents run with limited permissions. Both audits are over the per-run and daily budgets (warn mode).
+- **Decided by Álvaro (2026-12-20): the commit to audit** is the latest one of the pilot branch on the day of the first audit. The clone is updated once, right before it, and that commit is then fixed for both audits.
 
 ### Pending decisions
 
 - **Checking only what would block in `review-changes`:** proposed, not started.
 
-- **The commit to audit:** The project got new commits after the clone was made. Álvaro decides whether the clone moves to the latest commit before the first audit. Both audits read the same one in any case.
 
 ### Done
 
 - **Local clone and `setup`** (tasks 1 and 2): the clone is outside this repository and is only read. The dossier is private.
 - **Threat model, approved by Álvaro (2026-12-19)** and saved in the private dossier. It was the first run of the `threat-model` skill with a real agent: 1 agent, about 2 minutes, $0.54 equivalent. The agent's draft missed principals, one surface and the accepted risks that the project's own documents already record, and had two wrong paths that `status` reported. They were added by hand before the review. The owner answered the questions in one message.
 
-**Next:** fix the commit. Then, from 2026-12-24, both audits run apart, neither with access to the results of the other. Continuing our audit after a usage limit cuts it has not been tested with a real cut.
+**Next:** from 2026-12-24, when Álvaro says so: update the clone, check whether the new code changes the threat model (he approves any change), calculate the estimate again and fix the commit. Then both audits run apart, neither with access to the results of the other. Continuing our audit after a usage limit cuts it has not been tested with a real cut.
