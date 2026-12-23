@@ -243,11 +243,17 @@ Tests: 246 pass and 9 are skipped on Windows.
 ### Pending decisions
 
 - **Checking only what would block in `review-changes`:** proposed, not started.
-
+- **`audit` does not continue well after a usage limit** (found in the first real cut, 2026-12-23). Neither point is fixed yet, because the plugin does not change between the two audits:
+  - The end of the session closes the run in the ledger. After `--resume`, `audit.mjs next` answers that no audit is open and asks for `start`, which would begin again.
+  - An agent that the limit kills leaves its record without an end. The audit then waits for it forever, and `--failed` spends one of its two attempts, which can become a gap that is not real.
 
 ### Done
 
 - **Local clone and `setup`** (tasks 1 and 2): the clone is outside this repository and is only read. The dossier is private.
 - **Threat model, approved by Álvaro (2026-12-19)** and saved in the private dossier. It was the first run of the `threat-model` skill with a real agent: 1 agent, about 2 minutes, $0.54 equivalent. The agent's draft missed principals, one surface and the accepted risks that the project's own documents already record, and had two wrong paths that `status` reported. They were added by hand before the review. The owner answered the questions in one message.
 
-**Next:** from 2026-12-24, when Álvaro says so: update the clone, check whether the new code changes the threat model (he approves any change), calculate the estimate again and fix the commit. Then both audits run apart, neither with access to the results of the other. Continuing our audit after a usage limit cuts it has not been tested with a real cut.
+- **Our audit of the pilot, complete (2026-12-23):** started that day on Álvaro's order. The clone was updated once and the commit is fixed for both audits; the new code was inside the surfaces of the threat model, which did not change. 65 of 65 units, 13 second checks, 5 chain agents, 1 report, no gaps. $47.65 equivalent, inside the estimate ($18.32 to $117.55, expected $43.11), with the work that was repeated after the cuts. About 44 minutes of work in 5 h 50 min of clock time.
+- **Two usage limits cut it.** The 5-hour limit is the tight one on this plan: about $15 used up a whole window, and the audit needed three. It went on by hand from outside the plugin: the run was opened again in the ledger, and the records of the agents that were killed were moved aside. No packet, reply or result was edited. A normal user would have been stuck, and the report of the comparison must say so.
+- **Cloudflare's audit is ready:** same commit, exclusions and threat model, the same models and effort. A script runs the steps in the order of its `UNIT-REVIEW.md`, with its own scripts, and continues after a usage limit. A rehearsal with a stand-in agent passed. Its isolation self-test failed at first, because the user's own Claude Code settings allow `Read` everywhere and its agents inherit them. With `--setting-sources local`, which our run also used, it passes.
+
+**Next:** Cloudflare's audit starts in the next 5-hour window (2026-12-24, 00:42). Then the blind judging, which needs its own estimate and approval, the report in `docs/pilot-report.md` and the stop rule. Nobody reads the findings of either audit before the judging.
