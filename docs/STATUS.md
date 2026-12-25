@@ -207,7 +207,7 @@ Fixed after the first run and seen working in the second: the report showed abso
 - `incremental`: `audit.mjs start --incremental` runs the steps of the audit on the units that the baseline marks as stale. The estimate counts only those.
 - `ask`: `lib/ask.mjs` prints the threat model, the map and the findings for the files of the question. The main thread answers, with no agents and no editing tools, and the usage log counts it.
 - Fixed while testing: on Windows a rename can fail for a moment when another program holds the file (seen once in the tests). Writes to the dossier now try again for about 2.5 seconds.
-- Fixed after the CI of c140dc8: `ask` took the files for being outside the project when its folder was reached by a link or by a short Windows name.
+- Fixed after a failure in CI: `ask` took the files for being outside the project when its folder was reached by a link or by a short Windows name.
 
 - `scripts/bench/`: our own runner for Cloudflare's benchmark, approved by Álvaro on 2026-12-19 with a limit of $25. Theirs needs Linux and has no arm for this plugin.
 - Fixed after the first review with real agents: the report did not say how many results each scanner gave, and the summary then said that there were none.
