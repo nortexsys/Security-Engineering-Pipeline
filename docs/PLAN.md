@@ -93,6 +93,8 @@ We go on only if one of these is true:
 
 If neither is true, Álvaro uses Cloudflare's skill, and we keep at most a thin layer: register, scanners and cost control.
 
+**Outcome (2026-12-25):** A is not met ("not shown"), B is open until 2027-01-22. Álvaro closed the judging without his own verdicts, which departs from point 4 of "Who judges". See `docs/pilot-report.md`.
+
 ### Criteria (approved by Álvaro, 2026-12-19)
 
 Nothing here changes after the first audit starts.
