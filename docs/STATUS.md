@@ -1,5 +1,7 @@
 # Project status
 
+**The project is stopped since 2026-12-25.** The reason is at the end of this file and in `docs/pilot-report.md`.
+
 ## 2026-12-18: design v0.1
 
 - Done: analysis of Mantis, the Cloudflare skill and the ASOC proposal; design (`DESIGN.md`), phased plan (`PLAN.md`), provenance (`PROVENANCE.md`), plugin manifest and pinned sources (`upstream.lock.json`).
@@ -263,4 +265,6 @@ Tests: 246 pass and 9 are skipped on Windows.
 - **Judging closed by Álvaro (2026-12-25) without verdicts of his own:** he is not a security expert. This departs from the approved criteria, which gave him the last word on 21 defects. The report uses the verdicts of the two judges, with a strict and a wide count.
 - **Report written: `docs/pilot-report.md`.** A tie on real defects (strict: 3 found by both, 1 only by ours, 1 only by Cloudflare's). Ours cost 36% less in this one run. **Part A of the stop rule is not met ("not shown")**; part B is open until 2027-01-22.
 
-**Next:** Álvaro decides if the project goes on. Nothing more is built until then: the resume defects, the default budgets (task 7), `review-changes` and Phase 7 all wait for that decision.
+- **Decided by Álvaro (2026-12-25): the project stops.** The audits tied, and nothing left in the plan would find more defects. Not done, on purpose: the resume defects, the default budgets (task 7), `review-changes` checking only what would block, and Phase 7. For real use: Cloudflare's skill.
+
+**Next:** nothing. The repository stays public as a record.

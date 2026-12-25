@@ -4,7 +4,7 @@ Date: 2026-12-25. Criteria: `docs/PLAN.md`, Phase 6. This report has no exploita
 
 ## Result
 
-**It is a tie on what they find, and ours costs less.** Nothing here shows that our audit sees real defects that Cloudflare's cannot see, so **part A of the stop rule is not met** ("not shown"). Part B (real use of the register) is open until 2027-01-22. Today the stop rule does not give a reason to go on. Álvaro decides.
+**It is a tie on what they find, and ours costs less.** Nothing here shows that our audit sees real defects that Cloudflare's cannot see, so **part A of the stop rule is not met** ("not shown"). Part B (real use of the register) is open until 2027-01-22. The stop rule did not give a reason to go on, and **Álvaro decided to stop the project (2026-12-25)**.
 
 ## The two audits
 

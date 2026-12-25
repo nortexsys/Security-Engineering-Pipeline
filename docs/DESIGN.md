@@ -205,7 +205,7 @@ What an audit found before counts as known only when that audit was made on a co
 
 ## 12. Pilot
 
-The pilot is one real project, which is not identified here.
+The pilot compares our `audit` with Cloudflare's on the same commit of one real project, to decide if this one goes on (decided 2026-12-19). The stop rule and the criteria are in `docs/PLAN.md`, Phase 6. The project is not identified.
 
 Rules to respect in it: it is only read, and its dossier, its threat model and the findings stay private, outside both repositories.
 

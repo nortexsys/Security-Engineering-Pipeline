@@ -95,6 +95,8 @@ If neither is true, Álvaro uses Cloudflare's skill, and we keep at most a thin 
 
 **Outcome (2026-12-25):** A is not met ("not shown"), B is open until 2027-01-22. Álvaro closed the judging without his own verdicts, which departs from point 4 of "Who judges". See `docs/pilot-report.md`.
 
+**Decision (Álvaro, 2026-12-25): stop.** Phase 7, the proposal below and the recalibration of the budgets are not done.
+
 ### Criteria (approved by Álvaro, 2026-12-19)
 
 Nothing here changes after the first audit starts.
@@ -142,7 +144,7 @@ A secret counts if it is or was in the repository and Álvaro confirms that it h
 
 `review-changes` would send to the `verifier` only the findings that would block, and the benchmark would be measured again. In the benchmark of 2026-12-19 the verifier changed no blocking decision in 24 changes and took 38% of the recorded cost of our arm.
 
-## Phase 7 (ON HOLD until the decision of Phase 6): Patches, CI and release
+## Phase 7 (NOT DONE: the project stopped after Phase 6): Patches, CI and release
 
 - `patch` skill (separate branch, never the main branch, never without review).
 - Advisory (non-blocking) GitHub Action for `review-changes` on PRs.
